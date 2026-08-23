@@ -1,0 +1,2457 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>درسك علينا — Darsak Alayna</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/": "https://esm.sh/react@18.3.1/",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
+    "lucide-react": "https://esm.sh/lucide-react@0.383.0?external=react"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useMemo } from "react";
+import {
+  GraduationCap, Users, BookOpen, Calendar, Bell, User, Video, Star,
+  CheckCircle2, XCircle, Clock, Award, BarChart3, Settings, LogOut,
+  ChevronRight, ChevronLeft, Play, Menu, X, AlertTriangle, Shield, Globe,
+  Home, ClipboardList, UserPlus, FileText, TrendingUp, MessageSquare,
+  ArrowRight, ArrowLeft, Check, Plus, Search, HeartHandshake, School,
+  LayoutDashboard, UsersRound, ClipboardCheck, Trophy, ChevronDown,
+  CalendarDays, PlayCircle, Sparkles, Mail, Phone
+} from "lucide-react";
+
+/* ============================================================================
+   درسك علينا — DARSAK ALAYNA
+   High-fidelity interactive prototype
+   Nonprofit live-class platform connecting students, volunteer teachers,
+   parents/guardians and administrators. Supported by WAMY.
+============================================================================ */
+
+/* ---------------------------------- i18n --------------------------------- */
+
+const STR = {
+  brand: { ar: "درسك علينا", en: "Darsak Alayna" },
+  tagline: { ar: "دروسك المجانية، بلا حدود", en: "Your free lessons, without limits" },
+  org: { ar: "بدعم من الهيئة العالمية للتعريف بالإسلام والدعوة والإغاثة (وامي)", en: "Supported by the World Assembly of Muslim Youth (WAMY)" },
+  nonprofit: { ar: "مبادرة تعليمية غير ربحية", en: "A nonprofit education initiative" },
+
+  // landing
+  heroTitle: { ar: "تعليم مجاني بالكامل، وجهًا لوجه مع معلم متطوع", en: "Fully free learning, live with a volunteer teacher" },
+  heroSub: { ar: "منصة \"درسك علينا\" تصل الطلاب الذين لا يستطيعون تحمّل تكاليف الدروس الخصوصية، أو الذين تمنعهم ظروف صحية عن متابعة مدارسهم، بمعلمين متطوعين مؤهَّلين عبر حصص مباشرة أسبوعية.", en: "Darsak Alayna connects students who cannot afford private tutoring — or who are missing school due to medical circumstances — with qualified volunteer teachers through live weekly classes." },
+  ctaStudent: { ar: "التسجيل كطالب", en: "Register as a Student" },
+  ctaVolunteer: { ar: "التطوع كمعلم", en: "Become a Volunteer Teacher" },
+  ctaSignIn: { ar: "تسجيل الدخول", en: "Sign in" },
+  whoFor: { ar: "لمن هذه المنصة؟", en: "Who is this platform for?" },
+  forStudents: { ar: "الطلاب من محدودي الدخل", en: "Students with limited resources" },
+  forStudentsDesc: { ar: "طلاب المرحلة الابتدائية والمتوسطة والثانوية الذين لا تسمح ظروفهم المادية بدروس خصوصية.", en: "Elementary, middle, and high-school students whose families cannot afford private tutoring." },
+  forMedical: { ar: "الطلاب في ظروف صحية", en: "Students facing medical circumstances" },
+  forMedicalDesc: { ar: "طلاب يمرون بإقامة طويلة في المستشفى أو ظروف صحية تُفوّت عليهم دروس مدرستهم.", en: "Students with long hospital stays or health conditions that cause them to miss regular school." },
+  forVolunteers: { ar: "المعلمون المتطوعون", en: "Volunteer teachers" },
+  forVolunteersDesc: { ar: "معلمون يمنحون من وقتهم ليعلّموا حصة أسبوعية مباشرة عبر Zoom.", en: "Educators who give their time to teach one live weekly class over Zoom." },
+  howTitle: { ar: "كيف تعمل المنصة", en: "How it works" },
+  step1: { ar: "اختر المادة", en: "Choose a subject" },
+  step2: { ar: "اختر معلمك", en: "Choose your teacher" },
+  step3: { ar: "سجّل في الحصة", en: "Enroll in the class" },
+  step4: { ar: "احضر عبر Zoom", en: "Attend on Zoom" },
+  subjectsTitle: { ar: "المواد المتاحة", en: "Subjects offered" },
+  footerRights: { ar: "منصة تعليمية غير ربحية — جميع الحصص مجانية بالكامل.", en: "A nonprofit education platform — every class is fully free." },
+
+  // nav labels
+  navHome: { ar: "الرئيسية", en: "Home" },
+  navMyClasses: { ar: "حصصي", en: "My Classes" },
+  navMyTeachers: { ar: "معلّميّ", en: "My Teachers" },
+  navSchedule: { ar: "الجدول", en: "Schedule" },
+  navNotifications: { ar: "الإشعارات", en: "Notifications" },
+  navProfile: { ar: "الملف الشخصي", en: "Profile" },
+  navDashboard: { ar: "لوحة التحكم", en: "Dashboard" },
+  navStudents2: { ar: "الطلاب", en: "Students" },
+  navParents: { ar: "أولياء الأمور", en: "Parents" },
+  navVolunteers: { ar: "المتطوعون", en: "Volunteers" },
+  navApplications: { ar: "الطلبات", en: "Applications" },
+  navClasses: { ar: "الحصص", en: "Classes" },
+  navAttendance: { ar: "الحضور", en: "Attendance" },
+  navRatings: { ar: "التقييمات", en: "Ratings" },
+  navHours: { ar: "ساعات التطوع", en: "Volunteer Hours" },
+  navCertificates: { ar: "الشهادات", en: "Certificates" },
+  navSettings: { ar: "الإعدادات", en: "Settings" },
+  navChildClasses: { ar: "حصص ابني/ابنتي", en: "Child's Classes" },
+
+  // common
+  join: { ar: "الانضمام", en: "Join" },
+  joinZoom: { ar: "الدخول إلى Zoom", en: "Join Zoom" },
+  viewProfile: { ar: "عرض الملف", en: "View Profile" },
+  chooseTeacher: { ar: "اختيار المعلم", en: "Choose Teacher" },
+  chosen: { ar: "معلمك الحالي", en: "Your current teacher" },
+  ratings: { ar: "تقييم", en: "ratings" },
+  today: { ar: "اليوم", en: "Today" },
+  next: { ar: "التالي", en: "Next" },
+  back: { ar: "السابق", en: "Back" },
+  submit: { ar: "إرسال الطلب", en: "Submit application" },
+  approve: { ar: "قبول", en: "Approve" },
+  reject: { ar: "رفض", en: "Reject" },
+  underReview: { ar: "قيد المراجعة", en: "Under Review" },
+  approved: { ar: "مقبول", en: "Approved" },
+  rejected: { ar: "مرفوض", en: "Rejected" },
+  present: { ar: "حاضر", en: "Present" },
+  absent: { ar: "غائب", en: "Absent" },
+  students: { ar: "طالب", en: "students" },
+  hours: { ar: "ساعة", en: "hours" },
+  classesTaught: { ar: "حصة", en: "classes" },
+  months: { ar: "أشهر", en: "months" },
+  warnings: { ar: "إنذارات الغياب", en: "Absence Warnings" },
+  attendanceRate: { ar: "نسبة الحضور", en: "Attendance rate" },
+  weeklySchedule: { ar: "الجدول الأسبوعي", en: "Weekly Schedule" },
+  notifCenter: { ar: "مركز الإشعارات", en: "Notification Center" },
+  rateTeacher: { ar: "قيّم معلمك", en: "Rate your teacher" },
+  submitRating: { ar: "إرسال التقييم", en: "Submit rating" },
+  markAttendance: { ar: "تسجيل الحضور", en: "Take Attendance" },
+  viewStudents: { ar: "عرض الطلاب", en: "View Students" },
+  certificate: { ar: "الشهادة", en: "Certificate" },
+  eligible: { ar: "مؤهَّل لاستلام الشهادة", en: "Eligible for certificate" },
+  notEligible: { ar: "غير مؤهَّل بعد", en: "Not yet eligible" },
+  viewCertificate: { ar: "عرض الشهادة", en: "View Certificate" },
+  signOut: { ar: "تسجيل الخروج", en: "Sign out" },
+  previewAs: { ar: "معاينة كـ", en: "Preview as" },
+  private: { ar: "خاص", en: "Private" },
+  noRatingsYet: { ar: "لا توجد تقييمات بعد", en: "No ratings yet" },
+  newTeacher: { ar: "معلم جديد", en: "New teacher" },
+  fullClass: { ar: "الحصة مكتملة", en: "Class is full" },
+};
+
+const t = (lang, key) => (STR[key] ? STR[key][lang] : key);
+
+const DAY_NAMES = {
+  ar: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+};
+const DAY_NAMES_FULL = {
+  ar: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+};
+
+/* --------------------------------- data ---------------------------------- */
+
+const SUBJECTS = [
+  { id: "math", ar: "الرياضيات", en: "Mathematics", color: "blue" },
+  { id: "science", ar: "العلوم الطبيعية", en: "Natural Sciences", color: "emerald" },
+  { id: "cs", ar: "الحاسب الآلي", en: "Computer Science", color: "violet" },
+  { id: "english", ar: "اللغة الإنجليزية", en: "English Language", color: "amber" },
+  { id: "quran", ar: "القرآن والتجويد", en: "Quran & Tajweed", color: "teal" },
+];
+
+const LEVELS = [
+  { id: "elementary", ar: "الابتدائية", en: "Elementary" },
+  { id: "middle", ar: "المتوسطة", en: "Middle School" },
+  { id: "high", ar: "الثانوية", en: "High School" },
+];
+
+const SUBJ_COLOR = {
+  blue: { bg: "bg-blue-50", text: "text-blue-700", ring: "ring-blue-200", dot: "bg-blue-500", solid: "bg-blue-600" },
+  emerald: { bg: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-200", dot: "bg-emerald-500", solid: "bg-emerald-600" },
+  violet: { bg: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-200", dot: "bg-violet-500", solid: "bg-violet-600" },
+  amber: { bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200", dot: "bg-amber-500", solid: "bg-amber-600" },
+  teal: { bg: "bg-teal-50", text: "text-teal-700", ring: "ring-teal-200", dot: "bg-teal-500", solid: "bg-teal-600" },
+};
+
+const AVATAR_PALETTE = ["bg-blue-900", "bg-slate-700", "bg-teal-700", "bg-blue-700", "bg-indigo-800"];
+const avatarColor = (seed) => AVATAR_PALETTE[seed.length % AVATAR_PALETTE.length];
+
+const TEACHERS = [
+  {
+    id: "sarah", ar: "سارة أحمد", en: "Sarah Ahmed", subject: "math",
+    levels: ["elementary", "middle"], rating: 4.8, ratingCount: 124,
+    bioAr: "معلمة رياضيات لأكثر من ٦ سنوات، أؤمن أن كل طالب يفهم الرياضيات إن شُرحت بالطريقة الصحيحة.",
+    bioEn: "Math teacher for over 6 years. I believe every student can master math when it's explained the right way.",
+    days: [0, 2, 4], time: "16:00", duration: 60, enrolled: 18, capacity: 24, hours: 36, classesTaught: 18, monthsActive: 3,
+  },
+  {
+    id: "omar", ar: "عمر الفاروق", en: "Omar Al-Farouq", subject: "math",
+    levels: ["middle", "high"], rating: 4.6, ratingCount: 89,
+    bioAr: "مهندس ومعلم متطوع، أركّز على ربط الرياضيات بمسائل من الحياة اليومية.",
+    bioEn: "Engineer and volunteer teacher. I focus on connecting math to real, everyday problems.",
+    days: [1, 3], time: "17:00", duration: 60, enrolled: 22, capacity: 22, hours: 28, classesTaught: 14, monthsActive: 2,
+  },
+  {
+    id: "lama", ar: "لمى العتيبي", en: "Lama Al-Otaibi", subject: "science",
+    levels: ["elementary", "middle"], rating: 4.9, ratingCount: 156,
+    bioAr: "أحب تحويل العلوم إلى تجربة ممتعة عبر أمثلة وتجارب بسيطة يفهمها الجميع.",
+    bioEn: "I love turning science into a fun experience with simple, relatable experiments.",
+    days: [0, 2, 4], time: "17:00", duration: 60, enrolled: 20, capacity: 24, hours: 42, classesTaught: 21, monthsActive: 4,
+  },
+  {
+    id: "yousef", ar: "يوسف حسن", en: "Yousef Hassan", subject: "cs",
+    levels: ["middle", "high"], rating: 4.7, ratingCount: 67,
+    bioAr: "مطوّر برمجيات، أعلّم أساسيات البرمجة والتفكير المنطقي بأسلوب عملي وتطبيقي.",
+    bioEn: "Software developer teaching programming fundamentals and logical thinking, hands-on.",
+    days: [1, 3, 5], time: "18:00", duration: 60, enrolled: 16, capacity: 20, hours: 24, classesTaught: 12, monthsActive: 2,
+  },
+  {
+    id: "noura", ar: "نورة القحطاني", en: "Noura Al-Qahtani", subject: "english",
+    levels: ["elementary", "middle", "high"], rating: 4.5, ratingCount: 203,
+    bioAr: "معلمة لغة إنجليزية، أركّز على المحادثة والثقة في التحدث قبل القواعد المعقدة.",
+    bioEn: "English teacher focused on conversation and speaking confidence before complex grammar.",
+    days: [0, 2, 4], time: "19:00", duration: 60, enrolled: 24, capacity: 24, hours: 55, classesTaught: 27, monthsActive: 5,
+  },
+  {
+    id: "abdullah", ar: "عبدالله السلمي", en: "Abdullah Al-Sulami", subject: "quran",
+    levels: ["elementary", "middle", "high"], rating: 5.0, ratingCount: 98,
+    bioAr: "حافظ للقرآن الكريم بإجازة في القراءات، أدرّس التجويد بأسلوب هادئ ومتدرّج.",
+    bioEn: "Huffaz with an ijazah in recitation. I teach Tajweed in a calm, gradual way.",
+    days: [0, 2, 4], time: "20:00", duration: 60, enrolled: 19, capacity: 25, hours: 60, classesTaught: 30, monthsActive: 6,
+  },
+  {
+    id: "maya", ar: "مايا خليل", en: "Maya Khalil", subject: "english",
+    levels: ["elementary"], rating: 0, ratingCount: 0,
+    bioAr: "معلمة لغة إنجليزية للمرحلة الابتدائية، متحمسة لبدء أول حصة لي هنا.",
+    bioEn: "Elementary English teacher, excited to begin my first class here.",
+    days: [], time: null, duration: 60, enrolled: 0, capacity: 20, hours: 0, classesTaught: 0, monthsActive: 0, isNew: true,
+  },
+];
+
+const STUDENT = {
+  id: "ahmed", ar: "أحمد الراشد", en: "Ahmed Al-Rashid", level: "middle",
+  gradeAr: "الصف الثاني متوسط", gradeEn: "Grade 8", cityAr: "الرياض", cityEn: "Riyadh",
+};
+const PARENT = { ar: "فاطمة الراشد", en: "Fatimah Al-Rashid", relationAr: "والدة الطالب", relationEn: "Parent / Guardian" };
+
+const INIT_SELECTIONS = { math: "sarah", science: "lama" };
+
+const INIT_APPLICATIONS = {
+  students: [
+    { id: 1, nameAr: "ليان سعد", nameEn: "Layan Saad", level: "elementary", subjects: ["math", "english"], parentAr: "خالد سعد", parentEn: "Khalid Saad", date: "2026-08-18", status: "pending" },
+    { id: 2, nameAr: "فيصل العتيبي", nameEn: "Faisal Al-Otaibi", level: "high", subjects: ["cs", "math"], parentAr: "منى العتيبي", parentEn: "Mona Al-Otaibi", date: "2026-08-19", status: "pending" },
+    { id: 3, nameAr: "ريم ناصر", nameEn: "Reem Nasser", level: "middle", subjects: ["science"], parentAr: "ناصر العمري", parentEn: "Nasser Al-Amri", date: "2026-08-14", status: "approved" },
+    { id: 4, nameAr: "خالد العمري", nameEn: "Khalid Al-Amri", level: "middle", subjects: ["quran"], parentAr: "سعد العمري", parentEn: "Saad Al-Amri", date: "2026-08-10", status: "rejected" },
+  ],
+  volunteers: [
+    { id: 1, nameAr: "مايا خليل", nameEn: "Maya Khalil", subjects: ["english"], levels: ["elementary"], date: "2026-08-20", status: "pending" },
+    { id: 2, nameAr: "طارق السويلم", nameEn: "Tariq Al-Suwailem", subjects: ["cs"], levels: ["middle", "high"], date: "2026-08-17", status: "pending" },
+    { id: 3, nameAr: "هند الغامدي", nameEn: "Hind Al-Ghamdi", subjects: ["quran"], levels: ["elementary", "middle"], date: "2026-08-05", status: "approved" },
+  ],
+};
+
+const INIT_NOTIFS = {
+  student: [
+    { id: 1, titleAr: "تم قبول طلبك", titleEn: "Your application was approved", dateAr: "قبل ٣ أيام", dateEn: "3 days ago", read: true, kind: "success" },
+    { id: 2, titleAr: "غياب عن حصة الرياضيات — إنذار ١ من ٥", titleEn: "Absent from Mathematics — warning 1 of 5", dateAr: "الأحد، ١٦ أغسطس", dateEn: "Sun, Aug 16", read: true, kind: "warning" },
+    { id: 3, titleAr: "غياب عن حصة الرياضيات — إنذار ٢ من ٥", titleEn: "Absent from Mathematics — warning 2 of 5", dateAr: "الثلاثاء، ١٨ أغسطس", dateEn: "Tue, Aug 18", read: false, kind: "warning" },
+    { id: 4, titleAr: "معلمتك سارة أحمد بانتظار تقييمك الأسبوعي", titleEn: "Your teacher Sarah Ahmed is waiting for your weekly rating", dateAr: "اليوم", dateEn: "Today", read: false, kind: "info" },
+  ],
+  parent: [
+    { id: 1, titleAr: "تم قبول طلب التحاق أحمد", titleEn: "Ahmed's enrollment was approved", dateAr: "قبل ٣ أيام", dateEn: "3 days ago", read: true, kind: "success" },
+    { id: 2, titleAr: "تغيّب أحمد عن حصة الرياضيات — إنذار ١ من ٥", titleEn: "Ahmed was absent from Mathematics — warning 1 of 5", dateAr: "الأحد، ١٦ أغسطس، ٤:٠٠ م", dateEn: "Sun, Aug 16, 4:00 PM", read: true, kind: "warning" },
+    { id: 3, titleAr: "تغيّب أحمد عن حصة الرياضيات — إنذار ٢ من ٥", titleEn: "Ahmed was absent from Mathematics — warning 2 of 5", dateAr: "الثلاثاء، ١٨ أغسطس، ٤:٠٠ م", dateEn: "Tue, Aug 18, 4:00 PM", read: false, kind: "warning" },
+  ],
+};
+
+const ADMIN_STATS = (apps) => ({
+  totalStudents: 312,
+  approvedStudents: 289,
+  pendingApps: apps.students.filter((s) => s.status === "pending").length + apps.volunteers.filter((v) => v.status === "pending").length,
+  activeTeachers: TEACHERS.filter((tc) => !tc.isNew).length + 21,
+  activeClasses: 34,
+  classesThisWeek: 102,
+  volunteerHours: 1840,
+  avgRating: 4.7,
+});
+
+const ACTIVITY_SEED = [
+  { id: 1, ar: "طلب تسجيل جديد من ليان سعد", en: "New student application from Layan Saad", time: { ar: "قبل ساعتين", en: "2h ago" }, icon: "student" },
+  { id: 2, ar: "طلب تطوع جديد من طارق السويلم", en: "New volunteer application from Tariq Al-Suwailem", time: { ar: "قبل ٥ ساعات", en: "5h ago" }, icon: "volunteer" },
+  { id: 3, ar: "إنذار غياب لطالب في حصة الرياضيات", en: "Absence warning issued in Mathematics class", time: { ar: "أمس", en: "Yesterday" }, icon: "warning" },
+  { id: 4, ar: "تقييم جديد ٥ نجوم للمعلمة لمى العتيبي", en: "New 5-star rating for teacher Lama Al-Otaibi", time: { ar: "أمس", en: "Yesterday" }, icon: "star" },
+  { id: 5, ar: "تم إنشاء حصة جديدة لمادة الحاسب الآلي", en: "New Computer Science class created", time: { ar: "قبل يومين", en: "2 days ago" }, icon: "class" },
+];
+
+/* ------------------------------- utilities -------------------------------- */
+
+function name(lang, obj, arKey = "ar", enKey = "en") {
+  return lang === "ar" ? obj[arKey] : obj[enKey];
+}
+function subjectName(lang, id) {
+  const s = SUBJECTS.find((x) => x.id === id);
+  return s ? name(lang, s) : id;
+}
+function levelName(lang, id) {
+  const l = LEVELS.find((x) => x.id === id);
+  return l ? name(lang, l) : id;
+}
+function teacherById(id) {
+  return TEACHERS.find((tc) => tc.id === id);
+}
+function initials(str) {
+  return str.trim().split(" ").slice(0, 2).map((w) => w[0]).join("");
+}
+function warningSeverity(n) {
+  if (n <= 1) return "normal";
+  if (n === 2) return "attention";
+  if (n === 3) return "warning";
+  if (n === 4) return "serious";
+  return "critical";
+}
+const SEVERITY_STYLE = {
+  normal: { bar: "bg-emerald-500", text: "text-emerald-700", bg: "bg-emerald-50", label: { ar: "طبيعي", en: "Normal" } },
+  attention: { bar: "bg-amber-400", text: "text-amber-700", bg: "bg-amber-50", label: { ar: "تنبيه", en: "Attention" } },
+  warning: { bar: "bg-amber-500", text: "text-amber-800", bg: "bg-amber-50", label: { ar: "إنذار", en: "Warning" } },
+  serious: { bar: "bg-orange-500", text: "text-orange-800", bg: "bg-orange-50", label: { ar: "إنذار شديد", en: "Serious Warning" } },
+  critical: { bar: "bg-red-500", text: "text-red-700", bg: "bg-red-50", label: { ar: "إجراء مطلوب", en: "Action Required" } },
+};
+
+/* ------------------------------- primitives -------------------------------- */
+
+function Avatar({ label, size = 10, className = "" }) {
+  const sizeCls = { 8: "w-8 h-8 text-xs", 10: "w-10 h-10 text-sm", 12: "w-12 h-12 text-base", 16: "w-16 h-16 text-xl", 20: "w-20 h-20 text-2xl" }[size];
+  return (
+    <div className={`${sizeCls} ${avatarColor(label)} rounded-full flex items-center justify-center text-white font-semibold shrink-0 ${className}`}>
+      {initials(label)}
+    </div>
+  );
+}
+
+function StarRow({ rating, size = "sm" }) {
+  const px = size === "sm" ? 14 : size === "md" ? 18 : 24;
+  const full = Math.round(rating);
+  return (
+    <div className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} size={px} className={i <= full ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"} />
+      ))}
+    </div>
+  );
+}
+
+function Badge({ children, tone = "slate" }) {
+  const tones = {
+    slate: "bg-slate-100 text-slate-600",
+    blue: "bg-blue-50 text-blue-700",
+    emerald: "bg-emerald-50 text-emerald-700",
+    amber: "bg-amber-50 text-amber-700",
+    red: "bg-red-50 text-red-700",
+    navy: "bg-blue-900 text-white",
+  };
+  return <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${tones[tone]}`}>{children}</span>;
+}
+
+function StatusPill({ status, lang }) {
+  const map = {
+    pending: { tone: "amber", label: t(lang, "underReview") },
+    approved: { tone: "emerald", label: t(lang, "approved") },
+    rejected: { tone: "red", label: t(lang, "rejected") },
+  };
+  const m = map[status];
+  return <Badge tone={m.tone}>{m.label}</Badge>;
+}
+
+function Button({ children, variant = "primary", size = "md", className = "", icon: Icon, ...props }) {
+  const sizes = { sm: "px-3 py-1.5 text-sm", md: "px-4 py-2.5 text-sm", lg: "px-6 py-3 text-base" };
+  const variants = {
+    primary: "bg-blue-800 text-white hover:bg-blue-900 shadow-sm",
+    secondary: "bg-white text-blue-900 border border-slate-200 hover:bg-slate-50",
+    ghost: "text-blue-900 hover:bg-blue-50",
+    success: "bg-emerald-600 text-white hover:bg-emerald-700",
+    danger: "bg-white text-red-600 border border-red-200 hover:bg-red-50",
+    subtle: "bg-blue-50 text-blue-800 hover:bg-blue-100",
+  };
+  return (
+    <button
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${variants[variant]} ${className}`}
+      {...props}
+    >
+      {Icon && <Icon size={16} />}
+      {children}
+    </button>
+  );
+}
+
+function Card({ children, className = "", padded = true }) {
+  return <div className={`bg-white border border-slate-200 rounded-2xl ${padded ? "p-5" : ""} ${className}`}>{children}</div>;
+}
+
+function SectionTitle({ children, action }) {
+  return (
+    <div className="flex items-center justify-between mb-3">
+      <h3 className="text-base font-bold text-blue-950">{children}</h3>
+      {action}
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, title, desc, action }) {
+  return (
+    <div className="flex flex-col items-center justify-center text-center py-10 px-4">
+      <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+        <Icon size={24} className="text-blue-400" />
+      </div>
+      <p className="font-semibold text-blue-950 mb-1">{title}</p>
+      {desc && <p className="text-sm text-slate-500 max-w-xs">{desc}</p>}
+      {action}
+    </div>
+  );
+}
+
+function Modal({ open, onClose, children, title }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-blue-950/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-5 border-b border-slate-100">
+          <h3 className="font-bold text-blue-950">{title}</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+            <X size={20} />
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Toast({ toast }) {
+  if (!toast) return null;
+  return (
+    <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-blue-950 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium animate-[fadeIn_.2s_ease]">
+      <CheckCircle2 size={16} className="text-emerald-400" />
+      {toast}
+    </div>
+  );
+}
+
+function ScheduleRibbon({ lang, activeDays = [], subjectColor = "blue" }) {
+  const c = SUBJ_COLOR[subjectColor];
+  return (
+    <div className="flex items-center gap-1.5">
+      {DAY_NAMES[lang].map((d, i) => (
+        <div key={i} className="flex flex-col items-center gap-1 w-8">
+          <span className="text-[10px] text-slate-400 font-medium">{d[0]}</span>
+          <div className={`w-2 h-2 rounded-full ${activeDays.includes(i) ? c.dot : "bg-slate-200"}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function WarningMeter({ count, lang }) {
+  const sev = warningSeverity(count);
+  const style = SEVERITY_STYLE[sev];
+  return (
+    <div className={`rounded-xl p-4 ${style.bg}`}>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm font-semibold text-blue-950">{t(lang, "warnings")}</span>
+        <span className={`text-sm font-bold ${style.text}`}>{count} / 5</span>
+      </div>
+      <div className="flex gap-1.5 mb-2">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className={`h-2 flex-1 rounded-full ${i <= count ? style.bar : "bg-slate-200"}`} />
+        ))}
+      </div>
+      <p className={`text-xs font-medium ${style.text}`}>{style.label[lang]}</p>
+    </div>
+  );
+}
+
+/* --------------------------------- shell ----------------------------------- */
+
+const NAV_ICON = {
+  navHome: Home, navMyClasses: BookOpen, navMyTeachers: Users, navSchedule: Calendar,
+  navNotifications: Bell, navProfile: User, navDashboard: LayoutDashboard, navStudents2: UsersRound,
+  navParents: HeartHandshake, navVolunteers: GraduationCap, navApplications: ClipboardList,
+  navClasses: School, navAttendance: ClipboardCheck, navRatings: Star, navHours: Clock,
+  navCertificates: Trophy, navSettings: Settings, navChildClasses: BookOpen,
+};
+
+function navFor(role) {
+  if (role === "student") return ["navHome", "navMyClasses", "navMyTeachers", "navSchedule", "navNotifications", "navProfile"];
+  if (role === "teacher") return ["navDashboard", "navClasses", "navStudents2", "navSchedule", "navRatings", "navHours", "navProfile"];
+  if (role === "parent") return ["navDashboard", "navChildClasses", "navAttendance", "navNotifications", "navProfile"];
+  if (role === "admin") return ["navDashboard", "navStudents2", "navParents", "navVolunteers", "navApplications", "navClasses", "navAttendance", "navRatings", "navHours", "navCertificates", "navSettings"];
+  return [];
+}
+function screenFor(navKey, role) {
+  const map = {
+    navHome: "studentDashboard", navMyClasses: "studentSchedule", navMyTeachers: "studentTeachers",
+    navSchedule: role === "teacher" ? "teacherSchedule" : "studentSchedule", navNotifications: role === "parent" ? "parentNotifications" : "studentNotifications",
+    navProfile: role === "teacher" ? "teacherProfileSelf" : role === "parent" ? "parentProfile" : "studentProfile",
+    navDashboard: role === "teacher" ? "teacherDashboard" : role === "parent" ? "parentDashboard" : "adminDashboard",
+    navStudents2: role === "admin" ? "adminPeople:students" : "teacherStudents",
+    navParents: "adminPeople:parents", navVolunteers: "adminPeople:volunteers",
+    navApplications: "adminApplications", navClasses: role === "teacher" ? "teacherClasses" : "adminClasses",
+    navAttendance: role === "parent" ? "parentAttendance" : "adminAttendance",
+    navRatings: role === "teacher" ? "teacherRatings" : "adminRatings",
+    navHours: role === "teacher" ? "teacherHours" : "adminHours",
+    navCertificates: "adminCertificates", navSettings: "adminSettings", navChildClasses: "parentClasses",
+  };
+  return map[navKey];
+}
+
+function AppShell({ lang, dir, setLang, role, screen, setScreen, onSwitchRole, notifCount, children }) {
+  const items = navFor(role);
+  const roleLabel = { student: STUDENT, teacher: teacherById("sarah"), parent: PARENT, admin: { ar: "المشرف", en: "Administrator" } }[role];
+  const roleTitle = { student: { ar: "طالب", en: "Student" }, teacher: { ar: "معلم متطوع", en: "Volunteer Teacher" }, parent: { ar: "ولي أمر", en: "Parent" }, admin: { ar: "مشرف", en: "Administrator" } }[role];
+
+  const isActive = (key) => screen === screenFor(key, role) || (screenFor(key, role) || "").startsWith(screen.split(":")[0]) && screen.split(":")[0] === screenFor(key, role).split(":")[0] && screen === screenFor(key,role);
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex" style={{ fontFamily: "var(--font-body)" }}>
+      {/* desktop sidebar */}
+      <aside className="hidden md:flex md:w-64 md:flex-col bg-blue-950 text-white shrink-0">
+        <div className="p-5 flex items-center gap-2 border-b border-white/10">
+          <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+            <GraduationCap size={20} />
+          </div>
+          <div>
+            <p className="font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "brand")}</p>
+            <p className="text-[11px] text-blue-200">{t(lang, "nonprofit")}</p>
+          </div>
+        </div>
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {items.map((key) => {
+            const Icon = NAV_ICON[key];
+            const dest = screenFor(key, role);
+            const active = screen === dest;
+            return (
+              <button
+                key={key}
+                onClick={() => setScreen(dest)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${active ? "bg-white text-blue-950" : "text-blue-100 hover:bg-white/10"}`}
+              >
+                <Icon size={17} />
+                {t(lang, key)}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="p-3 border-t border-white/10">
+          <div className="flex items-center gap-2 px-2 py-2">
+            <Avatar label={name(lang, roleLabel)} size={9} />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold truncate">{name(lang, roleLabel)}</p>
+              <p className="text-[11px] text-blue-200">{name(lang, roleTitle)}</p>
+            </div>
+          </div>
+          <button onClick={onSwitchRole} className="w-full mt-1 flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-blue-100 hover:bg-white/10">
+            <LogOut size={16} />
+            {t(lang, "signOut")}
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* top header */}
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-4 md:px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2 md:hidden">
+            <div className="w-7 h-7 rounded-lg bg-blue-950 flex items-center justify-center">
+              <GraduationCap size={15} className="text-white" />
+            </div>
+            <span className="font-bold text-blue-950 text-sm" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "brand")}</span>
+          </div>
+          <div className="hidden md:block text-sm text-slate-400">{name(lang, roleTitle)} · {name(lang, roleLabel)}</div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-blue-900 hover:bg-slate-50"
+            >
+              <Globe size={14} />
+              <span className="hidden sm:inline">{lang === "ar" ? "English" : "العربية"}</span>
+            </button>
+            <button onClick={() => setScreen(role === "parent" ? "parentNotifications" : "studentNotifications")} className="relative p-2 rounded-lg hover:bg-slate-100 md:hidden">
+              <Bell size={18} className="text-blue-950" />
+              {notifCount > 0 && <span className="absolute top-1 end-1 w-2 h-2 bg-red-500 rounded-full" />}
+            </button>
+            <button onClick={onSwitchRole} className="p-2 rounded-lg hover:bg-slate-100 md:hidden">
+              <LogOut size={18} className="text-blue-950" />
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 md:p-6 pb-24 md:pb-6 max-w-5xl w-full mx-auto">{children}</main>
+      </div>
+
+      {/* mobile bottom nav */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex overflow-x-auto">
+        {items.slice(0, 6).map((key) => {
+          const Icon = NAV_ICON[key];
+          const dest = screenFor(key, role);
+          const active = screen === dest;
+          return (
+            <button
+              key={key}
+              onClick={() => setScreen(dest)}
+              className={`flex-1 min-w-[64px] flex flex-col items-center justify-center gap-0.5 py-2.5 ${active ? "text-blue-800" : "text-slate-400"}`}
+            >
+              <Icon size={19} />
+              <span className="text-[10px] font-medium leading-none">{t(lang, key)}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+/* -------------------------------- header bar for public/registration -------------------------------- */
+
+function PublicHeader({ lang, setLang, setScreen, showBack, onBack }) {
+  return (
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+        <button onClick={() => setScreen("landing")} className="flex items-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-blue-950 flex items-center justify-center">
+            <GraduationCap size={19} className="text-white" />
+          </div>
+          <span className="font-extrabold text-blue-950 text-lg" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "brand")}</span>
+        </button>
+        <div className="flex items-center gap-3">
+          {showBack && (
+            <button onClick={onBack} className="text-sm text-slate-500 hover:text-blue-900 flex items-center gap-1">
+              {lang === "ar" ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
+              {t(lang, "back")}
+            </button>
+          )}
+          <button
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-blue-900 hover:bg-slate-50"
+          >
+            <Globe size={15} />
+            {lang === "ar" ? "English" : "العربية"}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* --------------------------------- Landing --------------------------------- */
+
+function Landing({ lang, setLang, setScreen }) {
+  const isAr = lang === "ar";
+  return (
+    <div className="min-h-screen bg-white" style={{ fontFamily: "var(--font-body)" }}>
+      <PublicHeader lang={lang} setLang={setLang} setScreen={setScreen} />
+
+      {/* hero */}
+      <section className="bg-gradient-to-b from-blue-50 to-white">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-14 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+          <div>
+            <Badge tone="navy">
+              <HeartHandshake size={13} />
+              {t(lang, "nonprofit")}
+            </Badge>
+            <h1 className="mt-4 text-3xl md:text-4xl font-extrabold text-blue-950 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+              {t(lang, "heroTitle")}
+            </h1>
+            <p className="mt-4 text-slate-600 leading-relaxed">{t(lang, "heroSub")}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button size="lg" icon={UserPlus} onClick={() => setScreen("studentRegister")}>{t(lang, "ctaStudent")}</Button>
+              <Button size="lg" variant="secondary" icon={GraduationCap} onClick={() => setScreen("volunteerRegister")}>{t(lang, "ctaVolunteer")}</Button>
+            </div>
+            <button onClick={() => setScreen("previewPicker")} className="mt-4 text-sm text-blue-800 font-medium hover:underline">
+              {t(lang, "ctaSignIn")} →
+            </button>
+          </div>
+          <div className="relative">
+            <div className="rounded-3xl bg-blue-950 p-6 md:p-8 text-white shadow-xl">
+              <p className="text-blue-200 text-xs font-medium mb-4">{isAr ? "حصتك القادمة" : "Your next class"}</p>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-12 h-12 rounded-xl bg-blue-800 flex items-center justify-center">
+                  <BookOpen size={20} />
+                </div>
+                <div>
+                  <p className="font-bold">{subjectName(lang, "math")}</p>
+                  <p className="text-sm text-blue-200">{isAr ? "مع سارة أحمد" : "with Sarah Ahmed"}</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between bg-white/10 rounded-xl px-4 py-3 mb-4">
+                <span className="text-sm text-blue-100">{isAr ? "اليوم — ٤:٠٠ م" : "Today — 4:00 PM"}</span>
+                <Clock size={16} className="text-blue-200" />
+              </div>
+              <div className="w-full bg-white text-blue-950 rounded-xl py-2.5 text-center font-semibold text-sm flex items-center justify-center gap-2">
+                <Video size={16} /> {t(lang, "joinZoom")}
+              </div>
+            </div>
+            <div className="absolute -bottom-5 -start-5 bg-white rounded-2xl shadow-lg border border-slate-100 px-4 py-3 hidden sm:flex items-center gap-2">
+              <StarRow rating={4.8} />
+              <span className="text-xs text-slate-500 font-medium">4.8 · 124 {t(lang, "ratings")}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* who for */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-14">
+        <h2 className="text-xl md:text-2xl font-bold text-blue-950 mb-6" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "whoFor")}</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          {[
+            { icon: Users, title: t(lang, "forStudents"), desc: t(lang, "forStudentsDesc") },
+            { icon: Shield, title: t(lang, "forMedical"), desc: t(lang, "forMedicalDesc") },
+            { icon: HeartHandshake, title: t(lang, "forVolunteers"), desc: t(lang, "forVolunteersDesc") },
+          ].map((c, i) => (
+            <Card key={i} className="hover:shadow-md transition-shadow">
+              <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center mb-3">
+                <c.icon size={20} className="text-blue-700" />
+              </div>
+              <p className="font-bold text-blue-950 mb-1.5">{c.title}</p>
+              <p className="text-sm text-slate-500 leading-relaxed">{c.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* how it works */}
+      <section className="bg-slate-50 py-14">
+        <div className="max-w-6xl mx-auto px-4 md:px-6">
+          <h2 className="text-xl md:text-2xl font-bold text-blue-950 mb-8" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "howTitle")}</h2>
+          <div className="grid sm:grid-cols-4 gap-4">
+            {[
+              { n: 1, label: t(lang, "step1"), icon: BookOpen },
+              { n: 2, label: t(lang, "step2"), icon: Users },
+              { n: 3, label: t(lang, "step3"), icon: ClipboardCheck },
+              { n: 4, label: t(lang, "step4"), icon: Video },
+            ].map((s) => (
+              <div key={s.n} className="bg-white rounded-2xl border border-slate-200 p-5">
+                <div className="w-10 h-10 rounded-full bg-blue-950 text-white flex items-center justify-center font-bold text-sm mb-3">{s.n}</div>
+                <s.icon size={18} className="text-blue-700 mb-2" />
+                <p className="font-semibold text-blue-950 text-sm">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* subjects */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-14">
+        <h2 className="text-xl md:text-2xl font-bold text-blue-950 mb-6" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "subjectsTitle")}</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-5 gap-3">
+          {SUBJECTS.map((s) => {
+            const c = SUBJ_COLOR[s.color];
+            return (
+              <button key={s.id} onClick={() => setScreen("previewPicker")} className={`rounded-2xl p-5 text-start ${c.bg} hover:opacity-90 transition-opacity`}>
+                <div className={`w-9 h-9 rounded-lg ${c.solid} flex items-center justify-center mb-3`}>
+                  <BookOpen size={16} className="text-white" />
+                </div>
+                <p className={`font-bold text-sm ${c.text}`}>{name(lang, s)}</p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* footer */}
+      <footer className="bg-blue-950 text-blue-200 py-10">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <GraduationCap size={18} className="text-white" />
+            <span className="text-white font-bold" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "brand")}</span>
+          </div>
+          <p className="text-sm max-w-md">{t(lang, "org")}</p>
+        </div>
+        <p className="text-center text-xs text-blue-400 mt-6">{t(lang, "footerRights")}</p>
+      </footer>
+    </div>
+  );
+}
+
+/* ---------------------------- Preview picker (demo sign-in) ---------------------------- */
+
+function PreviewPicker({ lang, setLang, setScreen, enterRole, onBack }) {
+  const isAr = lang === "ar";
+  const options = [
+    { role: "student", title: STUDENT, sub: isAr ? "طالب — أحمد الراشد" : "Student — Ahmed Al-Rashid", icon: Users },
+    { role: "teacher", title: teacherById("sarah"), sub: isAr ? "معلم متطوع (نشط) — سارة أحمد" : "Volunteer teacher (active) — Sarah Ahmed", icon: GraduationCap },
+    { role: "teacherNew", title: teacherById("maya"), sub: isAr ? "معلم متطوع (جديد) — مايا خليل" : "Volunteer teacher (new) — Maya Khalil", icon: Sparkles },
+    { role: "parent", title: PARENT, sub: isAr ? "ولي أمر — فاطمة الراشد" : "Parent — Fatimah Al-Rashid", icon: HeartHandshake },
+    { role: "admin", title: { ar: "المشرف العام", en: "Platform Administrator" }, sub: isAr ? "لوحة تحكم الإدارة" : "Administration dashboard", icon: Shield },
+  ];
+  return (
+    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "var(--font-body)" }}>
+      <PublicHeader lang={lang} setLang={setLang} setScreen={setScreen} showBack onBack={onBack} />
+      <div className="max-w-2xl mx-auto px-4 py-14">
+        <h1 className="text-2xl font-extrabold text-blue-950 mb-2" style={{ fontFamily: "var(--font-display)" }}>{t(lang, "previewAs")}</h1>
+        <p className="text-slate-500 mb-8 text-sm">{isAr ? "للعرض على المشرف: اختر حسابًا لمعاينة رحلته الكاملة داخل المنصة." : "For reviewer demo purposes: pick an account to preview its full journey in the platform."}</p>
+        <div className="space-y-3">
+          {options.map((o) => (
+            <button key={o.role} onClick={() => enterRole(o.role)} className="w-full flex items-center gap-4 bg-white border border-slate-200 rounded-2xl p-4 hover:border-blue-300 hover:shadow-sm transition-all text-start">
+              <Avatar label={name(lang, o.title)} size={12} />
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-blue-950">{name(lang, o.title)}</p>
+                <p className="text-sm text-slate-500">{o.sub}</p>
+              </div>
+              <ChevronRight size={18} className={`text-slate-300 ${isAr ? "rotate-180" : ""}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ Registration wizards ------------------------------ */
+
+function WizardShell({ lang, setLang, setScreen, title, step, totalSteps, onBack, children, footer }) {
+  return (
+    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "var(--font-body)" }}>
+      <PublicHeader lang={lang} setLang={setLang} setScreen={setScreen} showBack onBack={onBack} />
+      <div className="max-w-xl mx-auto px-4 py-10">
+        <div className="flex items-center justify-between mb-2">
+          <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>{title}</h1>
+          <span className="text-xs font-medium text-slate-400">{step}/{totalSteps}</span>
+        </div>
+        <div className="flex gap-1.5 mb-8">
+          {Array.from({ length: totalSteps }).map((_, i) => (
+            <div key={i} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-blue-700" : "bg-slate-200"}`} />
+          ))}
+        </div>
+        <Card>{children}</Card>
+        {footer && <div className="mt-5">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+function FieldLabel({ children }) {
+  return <label className="block text-sm font-semibold text-blue-950 mb-1.5">{children}</label>;
+}
+function TextInput(props) {
+  return <input {...props} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-blue-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400" />;
+}
+function ChipSelect({ options, value, onChange, multi = false }) {
+  const isSelected = (id) => (multi ? value.includes(id) : value === id);
+  const toggle = (id) => {
+    if (multi) onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+    else onChange(id);
+  };
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => toggle(o.id)}
+          className={`px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors ${isSelected(o.id) ? "bg-blue-800 text-white border-blue-800" : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StudentRegister({ lang, setLang, setScreen, onSubmit }) {
+  const isAr = lang === "ar";
+  const [step, setStep] = useState(1);
+  const [form, setForm] = useState({ name: "", level: "", subjects: [], parentName: "", parentPhone: "", parentEmail: "" });
+  const total = 4;
+
+  const stepValid = () => {
+    if (step === 1) return form.name.trim().length > 1;
+    if (step === 2) return !!form.level;
+    if (step === 3) return form.subjects.length > 0;
+    if (step === 4) return form.parentName.trim().length > 1 && form.parentPhone.trim().length > 4;
+    return true;
+  };
+
+  return (
+    <WizardShell
+      lang={lang} setLang={setLang} setScreen={setScreen}
+      title={t(lang, "ctaStudent")} step={step} totalSteps={total}
+      onBack={() => (step === 1 ? setScreen("landing") : setStep(step - 1))}
+      footer={
+        <div className="flex gap-3">
+          {step > 1 && <Button variant="secondary" onClick={() => setStep(step - 1)} className="flex-1">{t(lang, "back")}</Button>}
+          {step < total ? (
+            <Button disabled={!stepValid()} onClick={() => setStep(step + 1)} className="flex-1">{t(lang, "next")}</Button>
+          ) : (
+            <Button disabled={!stepValid()} onClick={() => onSubmit(form)} className="flex-1" icon={Check}>{t(lang, "submit")}</Button>
+          )}
+        </div>
+      }
+    >
+      {step === 1 && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel>{isAr ? "اسم الطالب الكامل" : "Student's full name"}</FieldLabel>
+            <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={isAr ? "مثال: عبدالرحمن الشهري" : "e.g. Abdulrahman Al-Shehri"} />
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "المدينة" : "City"}</FieldLabel>
+            <TextInput placeholder={isAr ? "الرياض" : "Riyadh"} defaultValue="" />
+          </div>
+        </div>
+      )}
+      {step === 2 && (
+        <div>
+          <FieldLabel>{isAr ? "المرحلة الدراسية" : "Educational level"}</FieldLabel>
+          <ChipSelect options={LEVELS.map((l) => ({ id: l.id, label: name(lang, l) }))} value={form.level} onChange={(v) => setForm({ ...form, level: v })} />
+        </div>
+      )}
+      {step === 3 && (
+        <div>
+          <FieldLabel>{isAr ? "المواد المطلوبة" : "Subjects needed"}</FieldLabel>
+          <p className="text-xs text-slate-400 mb-3">{isAr ? "يمكنك اختيار أكثر من مادة" : "You can select more than one subject"}</p>
+          <ChipSelect multi options={SUBJECTS.map((s) => ({ id: s.id, label: name(lang, s) }))} value={form.subjects} onChange={(v) => setForm({ ...form, subjects: v })} />
+        </div>
+      )}
+      {step === 4 && (
+        <div className="space-y-4">
+          <p className="text-xs text-slate-500 bg-blue-50 rounded-lg p-3">{isAr ? "نحتاج بيانات ولي الأمر للتواصل بشأن الحضور والمستجدات." : "We need a parent/guardian's details to reach out about attendance and updates."}</p>
+          <div>
+            <FieldLabel>{isAr ? "اسم ولي الأمر" : "Parent/guardian name"}</FieldLabel>
+            <TextInput value={form.parentName} onChange={(e) => setForm({ ...form, parentName: e.target.value })} placeholder={isAr ? "مثال: أم عبدالرحمن" : "e.g. Mona Al-Shehri"} />
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "رقم الجوال" : "Phone number"}</FieldLabel>
+            <TextInput value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value })} placeholder="05xxxxxxxx" />
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "البريد الإلكتروني (اختياري)" : "Email (optional)"}</FieldLabel>
+            <TextInput value={form.parentEmail} onChange={(e) => setForm({ ...form, parentEmail: e.target.value })} placeholder="parent@email.com" />
+          </div>
+        </div>
+      )}
+    </WizardShell>
+  );
+}
+
+function VolunteerRegister({ lang, setLang, setScreen, onSubmit }) {
+  const isAr = lang === "ar";
+  const [step, setStep] = useState(1);
+  const [form, setForm] = useState({ name: "", subjects: [], levels: [], availability: "", videoUploaded: false });
+  const total = 4;
+
+  const stepValid = () => {
+    if (step === 1) return form.name.trim().length > 1;
+    if (step === 2) return form.subjects.length > 0 && form.levels.length > 0;
+    if (step === 3) return form.availability.trim().length > 1;
+    if (step === 4) return form.videoUploaded;
+    return true;
+  };
+
+  return (
+    <WizardShell
+      lang={lang} setLang={setLang} setScreen={setScreen}
+      title={t(lang, "ctaVolunteer")} step={step} totalSteps={total}
+      onBack={() => (step === 1 ? setScreen("landing") : setStep(step - 1))}
+      footer={
+        <div className="flex gap-3">
+          {step > 1 && <Button variant="secondary" onClick={() => setStep(step - 1)} className="flex-1">{t(lang, "back")}</Button>}
+          {step < total ? (
+            <Button disabled={!stepValid()} onClick={() => setStep(step + 1)} className="flex-1">{t(lang, "next")}</Button>
+          ) : (
+            <Button disabled={!stepValid()} onClick={() => onSubmit(form)} className="flex-1" icon={Check}>{t(lang, "submit")}</Button>
+          )}
+        </div>
+      }
+    >
+      {step === 1 && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel>{isAr ? "الاسم الكامل" : "Full name"}</FieldLabel>
+            <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={isAr ? "مثال: مايا خليل" : "e.g. Maya Khalil"} />
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "رقم الجوال" : "Phone number"}</FieldLabel>
+            <TextInput placeholder="05xxxxxxxx" />
+          </div>
+        </div>
+      )}
+      {step === 2 && (
+        <div className="space-y-5">
+          <div>
+            <FieldLabel>{isAr ? "المواد التي يمكنك تدريسها" : "Subjects you can teach"}</FieldLabel>
+            <ChipSelect multi options={SUBJECTS.map((s) => ({ id: s.id, label: name(lang, s) }))} value={form.subjects} onChange={(v) => setForm({ ...form, subjects: v })} />
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "المراحل الدراسية" : "Educational levels"}</FieldLabel>
+            <ChipSelect multi options={LEVELS.map((l) => ({ id: l.id, label: name(lang, l) }))} value={form.levels} onChange={(v) => setForm({ ...form, levels: v })} />
+          </div>
+        </div>
+      )}
+      {step === 3 && (
+        <div>
+          <FieldLabel>{isAr ? "أوقات التفرغ للتدريس" : "Teaching availability"}</FieldLabel>
+          <TextInput value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} placeholder={isAr ? "مثال: الأحد والثلاثاء والخميس، ٥–٦ مساءً" : "e.g. Sun / Tue / Thu, 5–6 PM"} />
+          <p className="text-xs text-slate-400 mt-2">{isAr ? "سيتم تنسيق الجدول النهائي مع فريق الإدارة." : "The final schedule will be coordinated with the admin team."}</p>
+        </div>
+      )}
+      {step === 4 && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel>{isAr ? "صورة الملف الشخصي" : "Profile photo"}</FieldLabel>
+            <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center">
+              <Avatar label={form.name || "؟"} size={16} className="mx-auto mb-2" />
+              <p className="text-xs text-slate-400">{isAr ? "تم استخدام الأحرف الأولى مؤقتًا" : "Initials used as placeholder"}</p>
+            </div>
+          </div>
+          <div>
+            <FieldLabel>{isAr ? "فيديو \"تعرّف على معلمك\"" : "\"Meet your teacher\" video"}</FieldLabel>
+            <p className="text-xs text-slate-500 mb-2">{isAr ? "عرّف عن نفسك بإيجاز ثم اشرح جزءًا صغيرًا من المادة لتوضيح أسلوبك في التدريس." : "Briefly introduce yourself, then teach a short part of the subject to show your teaching style."}</p>
+            <button
+              onClick={() => setForm({ ...form, videoUploaded: true })}
+              className={`w-full border-2 border-dashed rounded-xl p-8 text-center transition-colors ${form.videoUploaded ? "border-emerald-300 bg-emerald-50" : "border-slate-200 hover:border-blue-300"}`}
+            >
+              {form.videoUploaded ? (
+                <div className="flex flex-col items-center gap-2 text-emerald-700">
+                  <CheckCircle2 size={26} />
+                  <span className="text-sm font-semibold">{isAr ? "تم رفع الفيديو (٠:٥٢)" : "Video uploaded (0:52)"}</span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-slate-400">
+                  <PlayCircle size={26} />
+                  <span className="text-sm font-medium">{isAr ? "انقر لمحاكاة رفع الفيديو" : "Click to simulate video upload"}</span>
+                </div>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+    </WizardShell>
+  );
+}
+
+function PendingStatus({ lang, setLang, setScreen, kind, onSimulateApprove, name: applicantName }) {
+  const isAr = lang === "ar";
+  const isStudent = kind === "student";
+  return (
+    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "var(--font-body)" }}>
+      <PublicHeader lang={lang} setLang={setLang} setScreen={setScreen} />
+      <div className="max-w-md mx-auto px-4 py-16 text-center">
+        <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-5">
+          <Clock size={28} className="text-amber-500" />
+        </div>
+        <h1 className="text-xl font-extrabold text-blue-950 mb-2" style={{ fontFamily: "var(--font-display)" }}>
+          {isAr ? "طلبك قيد المراجعة" : "Your application is under review"}
+        </h1>
+        <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+          {isAr
+            ? `شكرًا لك يا ${applicantName}. سيقوم فريق "درسك علينا" بمراجعة طلبك، وغالبًا ما يتم قبول الطلبات خلال ٢٤–٤٨ ساعة. سنُعلمك فور اتخاذ القرار.`
+            : `Thank you, ${applicantName}. Our team is reviewing your application — most applications are approved within 24–48 hours. We'll notify you as soon as a decision is made.`}
+        </p>
+        <Card className="text-start mb-6">
+          <StatusPill status="pending" lang={lang} />
+          <p className="text-sm text-slate-500 mt-3">{isAr ? "تاريخ التقديم" : "Submitted"}: {isAr ? "اليوم" : "Today"}</p>
+        </Card>
+        <button onClick={onSimulateApprove} className="text-sm text-blue-800 font-semibold hover:underline">
+          {isAr ? `محاكاة العرض التقديمي: قبول الإدارة للطلب ←` : `Presentation demo: simulate admin approval →`}
+        </button>
+        {!isStudent && <p className="text-xs text-slate-400 mt-3">{isAr ? "بعد القبول، سيظهر ملفك للطلاب." : "Once approved, your profile becomes visible to students."}</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ Video preview / modal ------------------------------ */
+
+function VideoFrame({ label, onPlay, size = "md" }) {
+  const h = size === "sm" ? "h-28" : "h-40";
+  return (
+    <button onClick={onPlay} className={`relative w-full ${h} rounded-xl bg-gradient-to-br from-blue-900 to-blue-700 overflow-hidden group`}>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center group-hover:scale-105 transition-transform">
+          <Play size={18} className="text-blue-800 ms-0.5" fill="currentColor" />
+        </div>
+      </div>
+      <span className="absolute bottom-2 start-2 text-[10px] font-semibold text-white/90 bg-black/30 px-2 py-0.5 rounded-full">{label}</span>
+    </button>
+  );
+}
+
+function VideoModal({ open, onClose, teacher, lang }) {
+  if (!open || !teacher) return null;
+  const isAr = lang === "ar";
+  return (
+    <Modal open={open} onClose={onClose} title={isAr ? "تعرّف على معلمك" : "Meet your teacher"}>
+      <div className="w-full aspect-video rounded-xl bg-blue-950 flex flex-col items-center justify-center text-white gap-2 mb-4">
+        <PlayCircle size={36} className="text-white/70" />
+        <p className="text-xs text-blue-200 px-6 text-center">{isAr ? "معاينة الفيديو التعريفي — نموذج أولي" : "Teaching demo video preview — prototype placeholder"}</p>
+      </div>
+      <div className="flex items-center gap-3 mb-2">
+        <Avatar label={name(lang, teacher)} size={10} />
+        <div>
+          <p className="font-bold text-blue-950">{name(lang, teacher)}</p>
+          <p className="text-xs text-slate-500">{subjectName(lang, teacher.subject)}</p>
+        </div>
+      </div>
+      <p className="text-sm text-slate-600 leading-relaxed">"{isAr ? teacher.bioAr : teacher.bioEn}"</p>
+    </Modal>
+  );
+}
+
+/* --------------------------------- Teacher card --------------------------------- */
+
+function TeacherCard({ lang, teacher, isChosen, onView, onChoose, onPlayVideo, compact }) {
+  const isAr = lang === "ar";
+  const full = teacher.enrolled >= teacher.capacity;
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-start gap-3">
+        <Avatar label={name(lang, teacher)} size={12} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="font-bold text-blue-950">{name(lang, teacher)}</p>
+            {isChosen && <Badge tone="emerald">{t(lang, "chosen")}</Badge>}
+            {teacher.isNew && <Badge tone="blue">{t(lang, "newTeacher")}</Badge>}
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">{subjectName(lang, teacher.subject)} · {teacher.levels.map((l) => levelName(lang, l)).join(isAr ? " • " : " • ")}</p>
+        </div>
+      </div>
+
+      {teacher.ratingCount > 0 ? (
+        <div className="flex items-center gap-2">
+          <StarRow rating={teacher.rating} />
+          <span className="text-sm font-semibold text-blue-950">{teacher.rating}</span>
+          <span className="text-xs text-slate-400">{teacher.ratingCount} {t(lang, "ratings")}</span>
+        </div>
+      ) : (
+        <p className="text-xs text-slate-400 italic">{t(lang, "noRatingsYet")}</p>
+      )}
+
+      {!compact && <VideoFrame label={isAr ? "تعرّف على معلمك" : "Meet your teacher"} onPlay={() => onPlayVideo(teacher)} />}
+
+      {teacher.days.length > 0 ? (
+        <ScheduleRibbon lang={lang} activeDays={teacher.days} subjectColor={SUBJECTS.find((s) => s.id === teacher.subject).color} />
+      ) : (
+        <p className="text-xs text-slate-400">{isAr ? "الجدول سيُحدَّد قريبًا" : "Schedule to be assigned soon"}</p>
+      )}
+
+      {full && <Badge tone="amber">{t(lang, "fullClass")}</Badge>}
+
+      <div className="flex gap-2 mt-1">
+        <Button variant="secondary" size="sm" className="flex-1" onClick={() => onView(teacher)}>{t(lang, "viewProfile")}</Button>
+        <Button size="sm" className="flex-1" disabled={full && !isChosen} onClick={() => onChoose(teacher)}>
+          {isChosen ? (isAr ? "تم الاختيار ✓" : "Selected ✓") : t(lang, "chooseTeacher")}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/* --------------------------------- Browse teachers --------------------------------- */
+
+function BrowseTeachers({ lang, setScreen, selections, onView, onChoose, onPlayVideo, initialSubject }) {
+  const isAr = lang === "ar";
+  const [subject, setSubject] = useState(initialSubject || "math");
+  const list = TEACHERS.filter((tc) => tc.subject === subject);
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navMyTeachers")}</SectionTitle>
+      <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
+        {SUBJECTS.map((s) => {
+          const c = SUBJ_COLOR[s.color];
+          const active = subject === s.id;
+          return (
+            <button
+              key={s.id}
+              onClick={() => setSubject(s.id)}
+              className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${active ? `${c.solid} text-white border-transparent` : "bg-white text-slate-600 border-slate-200"}`}
+            >
+              {name(lang, s)}
+            </button>
+          );
+        })}
+      </div>
+      {list.length === 0 ? (
+        <EmptyState icon={Search} title={isAr ? "لا يوجد معلمون متاحون بعد" : "No teachers available yet"} />
+      ) : (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {list.map((tc) => (
+            <TeacherCard key={tc.id} lang={lang} teacher={tc} isChosen={selections[subject] === tc.id} onView={onView} onChoose={onChoose} onPlayVideo={onPlayVideo} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------- Teacher profile --------------------------------- */
+
+function TeacherProfile({ lang, teacher, isChosen, onChoose, onPlayVideo, onBack }) {
+  const isAr = lang === "ar";
+  if (!teacher) return null;
+  return (
+    <div>
+      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-900 mb-4">
+        {isAr ? <ArrowRight size={15} /> : <ArrowLeft size={15} />} {t(lang, "back")}
+      </button>
+      <Card className="mb-4">
+        <div className="flex items-start gap-4 flex-wrap">
+          <Avatar label={name(lang, teacher)} size={20} />
+          <div className="flex-1 min-w-[200px]">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>{name(lang, teacher)}</h1>
+              {isChosen && <Badge tone="emerald">{t(lang, "chosen")}</Badge>}
+            </div>
+            <p className="text-sm text-slate-500 mt-1">{subjectName(lang, teacher.subject)} · {teacher.levels.map((l) => levelName(lang, l)).join(" • ")}</p>
+            {teacher.ratingCount > 0 ? (
+              <div className="flex items-center gap-2 mt-2">
+                <StarRow rating={teacher.rating} size="md" />
+                <span className="font-bold text-blue-950">{teacher.rating}</span>
+                <span className="text-sm text-slate-400">({teacher.ratingCount} {t(lang, "ratings")})</span>
+              </div>
+            ) : (
+              <p className="text-sm text-slate-400 italic mt-2">{t(lang, "noRatingsYet")}</p>
+            )}
+          </div>
+          <Button onClick={() => onChoose(teacher)} disabled={isChosen}>{isChosen ? (isAr ? "معلمك الحالي ✓" : "Your current teacher ✓") : t(lang, "chooseTeacher")}</Button>
+        </div>
+      </Card>
+
+      <div className="grid md:grid-cols-3 gap-4">
+        <Card className="md:col-span-2">
+          <SectionTitle>{isAr ? "تعرّف على معلمك" : "Meet your teacher"}</SectionTitle>
+          <VideoFrame size="lg" label={isAr ? "٠:٥٢" : "0:52"} onPlay={() => onPlayVideo(teacher)} />
+          <p className="text-sm text-slate-600 leading-relaxed mt-4">"{isAr ? teacher.bioAr : teacher.bioEn}"</p>
+        </Card>
+        <div className="space-y-4">
+          <Card>
+            <SectionTitle>{t(lang, "weeklySchedule")}</SectionTitle>
+            {teacher.days.length > 0 ? (
+              <>
+                <ScheduleRibbon lang={lang} activeDays={teacher.days} subjectColor={SUBJECTS.find((s) => s.id === teacher.subject).color} />
+                <p className="text-sm text-slate-600 mt-3">{teacher.time} · {teacher.duration} {isAr ? "دقيقة" : "min"}</p>
+              </>
+            ) : (
+              <p className="text-sm text-slate-400">{isAr ? "سيُحدَّد قريبًا" : "To be assigned soon"}</p>
+            )}
+          </Card>
+          <Card>
+            <SectionTitle>{isAr ? "عدد الطلاب" : "Enrolled students"}</SectionTitle>
+            <p className="text-2xl font-extrabold text-blue-950">{teacher.enrolled}<span className="text-sm text-slate-400 font-medium"> / {teacher.capacity}</span></p>
+            <div className="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-blue-600" style={{ width: `${(teacher.enrolled / teacher.capacity) * 100}%` }} />
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- Choose teacher confirm modal --------------------------------- */
+
+function ChooseModal({ open, onClose, teacher, lang, onConfirm }) {
+  if (!open || !teacher) return null;
+  const isAr = lang === "ar";
+  return (
+    <Modal open={open} onClose={onClose} title={t(lang, "chooseTeacher")}>
+      <div className="flex items-center gap-3 mb-4">
+        <Avatar label={name(lang, teacher)} size={12} />
+        <div>
+          <p className="font-bold text-blue-950">{name(lang, teacher)}</p>
+          <p className="text-xs text-slate-500">{subjectName(lang, teacher.subject)}</p>
+        </div>
+      </div>
+      <p className="text-sm text-slate-600 mb-5 leading-relaxed">
+        {isAr ? "يمكنك اختيار معلم واحد فقط لكل مادة. بعد التأكيد سيتم تسجيلك في حصته الأسبوعية تلقائيًا." : "You can select only one teacher per subject. Once confirmed, you'll automatically be enrolled in their weekly class."}
+      </p>
+      <div className="flex gap-3">
+        <Button variant="secondary" className="flex-1" onClick={onClose}>{isAr ? "إلغاء" : "Cancel"}</Button>
+        <Button className="flex-1" icon={Check} onClick={() => onConfirm(teacher)}>{isAr ? "تأكيد الاختيار" : "Confirm choice"}</Button>
+      </div>
+    </Modal>
+  );
+}
+
+/* --------------------------------- Rating modal --------------------------------- */
+
+function RatingModal({ open, onClose, teacher, lang, onSubmit, alreadyRated }) {
+  const [stars, setStars] = useState(0);
+  const [feedback, setFeedback] = useState("");
+  const [done, setDone] = useState(false);
+  if (!open || !teacher) return null;
+  const isAr = lang === "ar";
+  const submitted = done || alreadyRated;
+  return (
+    <Modal open={open} onClose={() => { setDone(false); setStars(0); setFeedback(""); onClose(); }} title={t(lang, "rateTeacher")}>
+      {submitted ? (
+        <div className="text-center py-4">
+          <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-3" />
+          <p className="font-semibold text-blue-950 mb-1">{isAr ? "شكرًا لتقييمك!" : "Thanks for your rating!"}</p>
+          <p className="text-sm text-slate-500">{isAr ? "يمكنك تقييم معلمك مرة أخرى الأسبوع القادم." : "You can rate your teacher again next week."}</p>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-3 mb-5">
+            <Avatar label={name(lang, teacher)} size={12} />
+            <p className="font-bold text-blue-950">{name(lang, teacher)}</p>
+          </div>
+          <div className="flex justify-center gap-2 mb-5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <button key={i} onClick={() => setStars(i)}>
+                <Star size={32} className={i <= stars ? "fill-amber-400 text-amber-400" : "fill-slate-100 text-slate-200"} />
+              </button>
+            ))}
+          </div>
+          <FieldLabel>{isAr ? "ملاحظات (اختياري)" : "Feedback (optional)"}</FieldLabel>
+          <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} rows={3} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" placeholder={isAr ? "شارك تجربتك مع الحصة" : "Share your experience with the class"} />
+          <Button className="w-full mt-4" disabled={stars === 0} onClick={() => { setDone(true); onSubmit(teacher, stars, feedback); }}>{t(lang, "submitRating")}</Button>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+/* --------------------------------- Class row / helpers --------------------------------- */
+
+function enrolledClasses(selections) {
+  return Object.entries(selections).map(([subjectId, teacherId]) => {
+    const tc = teacherById(teacherId);
+    return { subjectId, teacher: tc };
+  });
+}
+
+function NextClassCard({ lang, cls, onJoin }) {
+  const isAr = lang === "ar";
+  const s = SUBJECTS.find((x) => x.id === cls.subjectId);
+  const c = SUBJ_COLOR[s.color];
+  return (
+    <div className="rounded-2xl bg-blue-950 text-white p-5 relative overflow-hidden">
+      <div className={`absolute top-0 end-0 w-32 h-32 rounded-full ${c.solid} opacity-20 -translate-y-10 translate-x-10`} />
+      <p className="text-blue-200 text-xs font-semibold mb-3">{isAr ? "حصتك القادمة" : "Your next class"}</p>
+      <div className="flex items-center gap-3 mb-4">
+        <div className={`w-11 h-11 rounded-xl ${c.solid} flex items-center justify-center`}>
+          <BookOpen size={18} className="text-white" />
+        </div>
+        <div>
+          <p className="font-bold">{name(lang, s)}</p>
+          <p className="text-sm text-blue-200">{isAr ? `مع ${cls.teacher.ar}` : `with ${cls.teacher.en}`}</p>
+        </div>
+      </div>
+      <div className="flex items-center justify-between bg-white/10 rounded-xl px-4 py-2.5 mb-4">
+        <span className="text-sm">{t(lang, "today")} — {cls.teacher.time}</span>
+        <Clock size={15} className="text-blue-200" />
+      </div>
+      <Button className="w-full bg-white text-blue-950 hover:bg-blue-50" icon={Video} onClick={() => onJoin(cls)}>{t(lang, "joinZoom")}</Button>
+    </div>
+  );
+}
+
+function ZoomModal({ open, onClose, cls, lang }) {
+  if (!open || !cls) return null;
+  const isAr = lang === "ar";
+  const s = SUBJECTS.find((x) => x.id === cls.subjectId);
+  return (
+    <Modal open={open} onClose={onClose} title={t(lang, "joinZoom")}>
+      <div className="rounded-xl bg-blue-950 p-6 text-center text-white mb-4">
+        <Video size={28} className="mx-auto mb-2 text-blue-200" />
+        <p className="text-sm text-blue-100">{isAr ? "سيتم فتح رابط Zoom الخاص بالحصة في نافذة جديدة" : "The class's Zoom link would open in a new window"}</p>
+      </div>
+      <div className="flex items-center justify-between text-sm mb-1"><span className="text-slate-400">{isAr ? "المادة" : "Subject"}</span><span className="font-semibold text-blue-950">{name(lang, s)}</span></div>
+      <div className="flex items-center justify-between text-sm mb-1"><span className="text-slate-400">{isAr ? "المعلم" : "Teacher"}</span><span className="font-semibold text-blue-950">{name(lang, cls.teacher)}</span></div>
+      <div className="flex items-center justify-between text-sm mb-4"><span className="text-slate-400">{isAr ? "الوقت" : "Time"}</span><span className="font-semibold text-blue-950">{cls.teacher.time}</span></div>
+      <Badge tone="amber">{t(lang, "private")} · {isAr ? "للطلاب المسجلين فقط" : "enrolled students only"}</Badge>
+    </Modal>
+  );
+}
+
+/* --------------------------------- Student dashboard --------------------------------- */
+
+function StudentDashboard({ lang, selections, warnings, notifs, setScreen, onJoinZoom }) {
+  const isAr = lang === "ar";
+  const classes = enrolledClasses(selections);
+  const unread = notifs.filter((n) => !n.read).length;
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>
+          {isAr ? `أهلًا بعودتك، ${STUDENT.ar.split(" ")[0]} 👋` : `Welcome back, ${STUDENT.en.split(" ")[0]} 👋`}
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">{isAr ? `${STUDENT.gradeAr} · ${STUDENT.cityAr}` : `${STUDENT.gradeEn} · ${STUDENT.cityEn}`}</p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-4">
+        <div className="md:col-span-2">
+          {classes.length > 0 ? (
+            <NextClassCard lang={lang} cls={classes[0]} onJoin={onJoinZoom} />
+          ) : (
+            <Card><EmptyState icon={Calendar} title={isAr ? "لا توجد حصص بعد" : "No classes yet"} desc={isAr ? "اختر معلمًا لتبدأ." : "Choose a teacher to get started."} action={<Button className="mt-3" onClick={() => setScreen("browseTeachers")}>{isAr ? "تصفح المعلمين" : "Browse teachers"}</Button>} /></Card>
+          )}
+        </div>
+        <Card>
+          <SectionTitle>{t(lang, "attendanceRate")}</SectionTitle>
+          <p className="text-3xl font-extrabold text-blue-950">92%</p>
+          <div className="mt-4">
+            <WarningMeter count={warnings} lang={lang} />
+          </div>
+        </Card>
+      </div>
+
+      <Card>
+        <SectionTitle action={<button onClick={() => setScreen("studentSchedule")} className="text-xs font-semibold text-blue-700">{isAr ? "عرض الكل" : "View all"}</button>}>{t(lang, "weeklySchedule")}</SectionTitle>
+        <WeekTable lang={lang} classes={classes} compact />
+      </Card>
+
+      <Card>
+        <SectionTitle action={<button onClick={() => setScreen("browseTeachers")} className="text-xs font-semibold text-blue-700">{isAr ? "استكشاف المزيد" : "Explore more"}</button>}>{t(lang, "navMyTeachers")}</SectionTitle>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {classes.map((c) => (
+            <div key={c.subjectId} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+              <Avatar label={name(lang, c.teacher)} size={10} />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-sm text-blue-950 truncate">{name(lang, c.teacher)}</p>
+                <p className="text-xs text-slate-500">{subjectName(lang, c.subjectId)}</p>
+              </div>
+              <StarRow rating={c.teacher.rating} />
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <SectionTitle action={<button onClick={() => setScreen("studentNotifications")} className="text-xs font-semibold text-blue-700">{unread > 0 ? `${unread} ${isAr ? "جديد" : "new"}` : ""}</button>}>{t(lang, "notifCenter")}</SectionTitle>
+        <div className="space-y-2">
+          {notifs.slice(0, 3).map((n) => <NotifRow key={n.id} lang={lang} n={n} />)}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function WeekTable({ lang, classes, compact }) {
+  const isAr = lang === "ar";
+  const days = DAY_NAMES_FULL[lang];
+  const activeDays = new Set();
+  classes.forEach((c) => c.teacher.days.forEach((d) => activeDays.add(d)));
+  const shownDays = compact ? [0, 1, 2, 3, 4] : days.map((_, i) => i);
+  return (
+    <div className="overflow-x-auto">
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${shownDays.length}, minmax(96px,1fr))` }}>
+        {shownDays.map((d) => (
+          <div key={d} className={`rounded-xl border p-2.5 ${activeDays.has(d) ? "border-blue-200 bg-blue-50" : "border-slate-100 bg-slate-50"}`}>
+            <p className="text-xs font-bold text-blue-950 mb-2">{days[d]}</p>
+            <div className="space-y-1.5">
+              {classes.filter((c) => c.teacher.days.includes(d)).map((c) => {
+                const s = SUBJECTS.find((x) => x.id === c.subjectId);
+                const col = SUBJ_COLOR[s.color];
+                return (
+                  <div key={c.subjectId} className={`rounded-lg px-2 py-1.5 ${col.bg}`}>
+                    <p className={`text-[11px] font-semibold ${col.text}`}>{name(lang, s)}</p>
+                    <p className="text-[10px] text-slate-400">{c.teacher.time}</p>
+                  </div>
+                );
+              })}
+              {!classes.some((c) => c.teacher.days.includes(d)) && <p className="text-[10px] text-slate-300">—</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StudentSchedule({ lang, selections, onJoinZoom }) {
+  const classes = enrolledClasses(selections);
+  const isAr = lang === "ar";
+  return (
+    <div>
+      <SectionTitle>{t(lang, "weeklySchedule")}</SectionTitle>
+      <Card><WeekTable lang={lang} classes={classes} /></Card>
+      <div className="mt-5 space-y-3">
+        {classes.map((c) => {
+          const s = SUBJECTS.find((x) => x.id === c.subjectId);
+          const col = SUBJ_COLOR[s.color];
+          return (
+            <Card key={c.subjectId} className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-lg ${col.solid} flex items-center justify-center shrink-0`}><BookOpen size={16} className="text-white" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-blue-950 text-sm">{name(lang, s)}</p>
+                <p className="text-xs text-slate-500">{name(lang, c.teacher)} · {c.teacher.days.map((d) => DAY_NAMES[lang][d]).join("، ")} · {c.teacher.time}</p>
+              </div>
+              <Button size="sm" variant="secondary" icon={Video} onClick={() => onJoinZoom(c)}>{t(lang, "join")}</Button>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function NotifRow({ lang, n }) {
+  const isAr = lang === "ar";
+  const icon = { success: CheckCircle2, warning: AlertTriangle, info: Bell }[n.kind];
+  const color = { success: "text-emerald-600 bg-emerald-50", warning: "text-amber-600 bg-amber-50", info: "text-blue-600 bg-blue-50" }[n.kind];
+  const Icon = icon;
+  return (
+    <div className={`flex items-start gap-3 p-3 rounded-xl ${!n.read ? "bg-blue-50/60" : ""}`}>
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${color}`}><Icon size={15} /></div>
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm ${!n.read ? "font-semibold text-blue-950" : "text-slate-600"}`}>{isAr ? n.titleAr : n.titleEn}</p>
+        <p className="text-xs text-slate-400 mt-0.5">{isAr ? n.dateAr : n.dateEn}</p>
+      </div>
+      {!n.read && <span className="w-2 h-2 bg-blue-600 rounded-full mt-1.5 shrink-0" />}
+    </div>
+  );
+}
+
+function NotificationsScreen({ lang, notifs, title }) {
+  return (
+    <div>
+      <SectionTitle>{title}</SectionTitle>
+      <Card className="divide-y divide-slate-100" padded={false}>
+        {notifs.length === 0 ? (
+          <EmptyState icon={Bell} title={lang === "ar" ? "لا توجد إشعارات" : "No notifications"} />
+        ) : (
+          notifs.map((n) => <div key={n.id} className="px-4"><NotifRow lang={lang} n={n} /></div>)
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function ProfileScreen({ lang, person, subtitle, fields }) {
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navProfile")}</SectionTitle>
+      <Card>
+        <div className="flex items-center gap-4 mb-5">
+          <Avatar label={name(lang, person)} size={16} />
+          <div>
+            <p className="text-lg font-bold text-blue-950">{name(lang, person)}</p>
+            <p className="text-sm text-slate-500">{subtitle}</p>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {fields.map((f, i) => (
+            <div key={i} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+              <span className="text-sm text-slate-400">{f.label}</span>
+              <span className="text-sm font-semibold text-blue-950">{f.value}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/* --------------------------------- Parent dashboard --------------------------------- */
+
+function ParentDashboard({ lang, selections, warnings, notifs, setScreen, onJoinZoom }) {
+  const isAr = lang === "ar";
+  const classes = enrolledClasses(selections);
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>
+          {isAr ? `أهلًا، ${PARENT.ar.split(" ")[0]} 👋` : `Hello, ${PARENT.en.split(" ")[0]} 👋`}
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">{isAr ? `متابعة ${STUDENT.ar}` : `Following ${STUDENT.en}`}</p>
+      </div>
+      <div className="grid md:grid-cols-3 gap-4">
+        <div className="md:col-span-2">
+          {classes.length > 0 && <NextClassCard lang={lang} cls={classes[0]} onJoin={onJoinZoom} />}
+        </div>
+        <Card>
+          <SectionTitle>{t(lang, "attendanceRate")}</SectionTitle>
+          <p className="text-3xl font-extrabold text-blue-950 mb-4">92%</p>
+          <WarningMeter count={warnings} lang={lang} />
+        </Card>
+      </div>
+      <Card>
+        <SectionTitle>{t(lang, "weeklySchedule")}</SectionTitle>
+        <WeekTable lang={lang} classes={classes} compact />
+      </Card>
+      <Card>
+        <SectionTitle action={<button onClick={() => setScreen("parentNotifications")} className="text-xs font-semibold text-blue-700">{isAr ? "عرض الكل" : "View all"}</button>}>{t(lang, "notifCenter")}</SectionTitle>
+        <div className="space-y-2">{notifs.slice(0, 3).map((n) => <NotifRow key={n.id} lang={lang} n={n} />)}</div>
+      </Card>
+    </div>
+  );
+}
+
+function ParentClasses({ lang, selections }) {
+  const classes = enrolledClasses(selections);
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navChildClasses")}</SectionTitle>
+      <div className="space-y-3">
+        {classes.map((c) => {
+          const s = SUBJECTS.find((x) => x.id === c.subjectId);
+          const col = SUBJ_COLOR[s.color];
+          return (
+            <Card key={c.subjectId} className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-lg ${col.solid} flex items-center justify-center`}><BookOpen size={16} className="text-white" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-blue-950 text-sm">{name(lang, s)}</p>
+                <p className="text-xs text-slate-500">{name(lang, c.teacher)} · {c.teacher.days.map((d) => DAY_NAMES[lang][d]).join("، ")} · {c.teacher.time}</p>
+              </div>
+              <StarRow rating={c.teacher.rating} />
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ParentAttendanceScreen({ lang, warnings }) {
+  const isAr = lang === "ar";
+  const log = [
+    { dateAr: "الثلاثاء، ١٨ أغسطس", dateEn: "Tue, Aug 18", subj: "math", status: "absent" },
+    { dateAr: "الأحد، ١٦ أغسطس", dateEn: "Sun, Aug 16", subj: "math", status: "absent" },
+    { dateAr: "الخميس، ١٣ أغسطس", dateEn: "Thu, Aug 13", subj: "math", status: "present" },
+    { dateAr: "الثلاثاء، ١١ أغسطس", dateEn: "Tue, Aug 11", subj: "science", status: "present" },
+  ];
+  return (
+    <div className="space-y-4">
+      <SectionTitle>{t(lang, "navAttendance")}</SectionTitle>
+      <WarningMeter count={warnings} lang={lang} />
+      <Card padded={false} className="divide-y divide-slate-100">
+        {log.map((r, i) => (
+          <div key={i} className="flex items-center justify-between px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-blue-950">{subjectName(lang, r.subj)}</p>
+              <p className="text-xs text-slate-400">{isAr ? r.dateAr : r.dateEn}</p>
+            </div>
+            {r.status === "present" ? <Badge tone="emerald">{t(lang, "present")}</Badge> : <Badge tone="red">{t(lang, "absent")}</Badge>}
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+/* --------------------------------- Roster data --------------------------------- */
+
+const ROSTER = [
+  { id: 1, ar: "أحمد الراشد", en: "Ahmed Al-Rashid", warnings: 2, status: null },
+  { id: 2, ar: "سلمى فهد", en: "Salma Fahad", warnings: 0, status: null },
+  { id: 3, ar: "عبدالعزيز مطر", en: "Abdulaziz Matar", warnings: 1, status: null },
+  { id: 4, ar: "جود الحربي", en: "Joud Al-Harbi", warnings: 4, status: null },
+  { id: 5, ar: "يزيد قاسم", en: "Yazeed Qasim", warnings: 0, status: null },
+  { id: 6, ar: "دانة العنزي", en: "Dana Al-Anzi", warnings: 0, status: null },
+];
+
+/* --------------------------------- Teacher dashboard --------------------------------- */
+
+function TeacherDashboard({ lang, teacher, setScreen }) {
+  const isAr = lang === "ar";
+  const isNew = !!teacher.isNew;
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>
+          {isAr ? `أهلًا، ${teacher.ar.split(" ")[0]} 👋` : `Welcome, ${teacher.en.split(" ")[0]} 👋`}
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">{isAr ? "معلم متطوع" : "Volunteer teacher"} · {subjectName(lang, teacher.subject)}</p>
+      </div>
+
+      {isNew ? (
+        <Card><EmptyState icon={Sparkles} title={isAr ? "بانتظار إسناد أول حصة" : "Awaiting your first class assignment"} desc={isAr ? "سيقوم فريق الإدارة بتنسيق جدولك خلال الأيام القادمة." : "The admin team will coordinate your schedule within the next few days."} /></Card>
+      ) : (
+        <div className="grid md:grid-cols-4 gap-4">
+          <Card className="md:col-span-2">
+            <p className="text-xs font-semibold text-slate-400 mb-3">{isAr ? `حصة اليوم — ${subjectName(lang, teacher.subject)}` : `Today's class — ${subjectName(lang, teacher.subject)}`}</p>
+            <p className="text-2xl font-extrabold text-blue-950 mb-1">{teacher.time}</p>
+            <p className="text-sm text-slate-500 mb-4">{teacher.enrolled} {t(lang, "students")}</p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="secondary" onClick={() => setScreen("teacherStudents")}>{t(lang, "viewStudents")}</Button>
+              <Button size="sm" onClick={() => setScreen("teacherStudents")} icon={ClipboardCheck}>{t(lang, "markAttendance")}</Button>
+            </div>
+          </Card>
+          <Card>
+            <p className="text-xs font-semibold text-slate-400 mb-2">{isAr ? "متوسط التقييم" : "Average rating"}</p>
+            <p className="text-2xl font-extrabold text-blue-950">{teacher.rating}</p>
+            <StarRow rating={teacher.rating} />
+          </Card>
+          <Card>
+            <p className="text-xs font-semibold text-slate-400 mb-2">{t(lang, "navHours")}</p>
+            <p className="text-2xl font-extrabold text-blue-950">{teacher.hours}</p>
+            <p className="text-xs text-slate-400">{t(lang, "hours")}</p>
+          </Card>
+        </div>
+      )}
+
+      {!isNew && (
+        <Card>
+          <SectionTitle>{t(lang, "weeklySchedule")}</SectionTitle>
+          <ScheduleRibbon lang={lang} activeDays={teacher.days} subjectColor={SUBJECTS.find((s) => s.id === teacher.subject).color} />
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function TeacherClasses({ lang, teacher }) {
+  const isAr = lang === "ar";
+  const s = SUBJECTS.find((x) => x.id === teacher.subject);
+  const col = SUBJ_COLOR[s.color];
+  if (teacher.isNew) return <div><SectionTitle>{t(lang, "navClasses")}</SectionTitle><Card><EmptyState icon={School} title={isAr ? "لا توجد حصص مسندة بعد" : "No classes assigned yet"} /></Card></div>;
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navClasses")}</SectionTitle>
+      <Card className="flex items-center gap-4 flex-wrap">
+        <div className={`w-12 h-12 rounded-xl ${col.solid} flex items-center justify-center`}><BookOpen size={20} className="text-white" /></div>
+        <div className="flex-1 min-w-[160px]">
+          <p className="font-bold text-blue-950">{name(lang, s)}</p>
+          <p className="text-sm text-slate-500">{teacher.days.map((d) => DAY_NAMES[lang][d]).join("، ")} · {teacher.time}</p>
+        </div>
+        <Badge tone="blue">{teacher.enrolled}/{teacher.capacity} {t(lang, "students")}</Badge>
+        <StarRow rating={teacher.rating} />
+      </Card>
+    </div>
+  );
+}
+
+function TeacherStudentsAttendance({ lang, roster, onMarkAbsent, toastedIds }) {
+  const isAr = lang === "ar";
+  return (
+    <div>
+      <SectionTitle>{t(lang, "markAttendance")}</SectionTitle>
+      <p className="text-sm text-slate-500 mb-4">{isAr ? "حصة الرياضيات — اليوم ٤:٠٠ م" : "Mathematics class — Today 4:00 PM"}</p>
+      <Card padded={false} className="divide-y divide-slate-100">
+        {roster.map((s) => (
+          <div key={s.id} className="flex items-center gap-3 px-4 py-3">
+            <Avatar label={name(lang, s)} size={9} />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-blue-950">{name(lang, s)}</p>
+              {s.warnings > 0 && <p className="text-xs text-amber-600">{t(lang, "warnings")}: {s.warnings}/5</p>}
+            </div>
+            {s.status ? (
+              s.status === "present" ? <Badge tone="emerald">{t(lang, "present")}</Badge> : <Badge tone="red">{t(lang, "absent")}</Badge>
+            ) : (
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => onMarkAbsent(s.id, "present")}>{t(lang, "present")}</Button>
+                <Button size="sm" variant="danger" onClick={() => onMarkAbsent(s.id, "absent")}>{t(lang, "absent")}</Button>
+              </div>
+            )}
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function TeacherRatings({ lang, teacher }) {
+  const isAr = lang === "ar";
+  if (teacher.ratingCount === 0) {
+    return <div><SectionTitle>{t(lang, "navRatings")}</SectionTitle><Card><EmptyState icon={Star} title={t(lang, "noRatingsYet")} desc={isAr ? "ستظهر تقييمات طلابك هنا بعد أول حصة." : "Your students' ratings will appear here after your first class."} /></Card></div>;
+  }
+  const breakdown = [{ s: 5, pct: 78 }, { s: 4, pct: 15 }, { s: 3, pct: 5 }, { s: 2, pct: 1 }, { s: 1, pct: 1 }];
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navRatings")}</SectionTitle>
+      <Card className="mb-4 flex items-center gap-6 flex-wrap">
+        <div className="text-center">
+          <p className="text-4xl font-extrabold text-blue-950">{teacher.rating}</p>
+          <StarRow rating={teacher.rating} size="md" />
+          <p className="text-xs text-slate-400 mt-1">{teacher.ratingCount} {t(lang, "ratings")}</p>
+        </div>
+        <div className="flex-1 min-w-[200px] space-y-1.5">
+          {breakdown.map((b) => (
+            <div key={b.s} className="flex items-center gap-2">
+              <span className="text-xs text-slate-400 w-3">{b.s}</span>
+              <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-amber-400" style={{ width: `${b.pct}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card>
+        <SectionTitle>{isAr ? "أحدث الملاحظات" : "Recent feedback"}</SectionTitle>
+        <div className="space-y-3">
+          {[
+            { name: isAr ? "طالب مجهول" : "Anonymous student", stars: 5, textAr: "أسلوب شرح واضح جدًا، أصبحت أفهم الرياضيات أكثر.", textEn: "Very clear teaching style, I understand math much better now." },
+            { name: isAr ? "طالب مجهول" : "Anonymous student", stars: 5, textAr: "معلمة صبورة ومتفهمة.", textEn: "Patient and understanding teacher." },
+          ].map((r, i) => (
+            <div key={i} className="border-b border-slate-50 last:border-0 pb-3 last:pb-0">
+              <div className="flex items-center justify-between mb-1"><span className="text-sm font-semibold text-blue-950">{r.name}</span><StarRow rating={r.stars} /></div>
+              <p className="text-sm text-slate-500">{isAr ? r.textAr : r.textEn}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function CertificateCard({ lang, teacher }) {
+  const isAr = lang === "ar";
+  const eligible = teacher.hours >= 30;
+  return (
+    <Card>
+      <div className="flex items-center gap-2 mb-4">
+        <Trophy size={18} className="text-amber-500" />
+        <p className="font-bold text-blue-950">{isAr ? "مساهمتك التطوعية" : "Volunteer contribution"}</p>
+      </div>
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        <div className="text-center bg-blue-50 rounded-xl py-3"><p className="text-xl font-extrabold text-blue-950">{teacher.hours}</p><p className="text-[11px] text-slate-500">{t(lang, "hours")}</p></div>
+        <div className="text-center bg-blue-50 rounded-xl py-3"><p className="text-xl font-extrabold text-blue-950">{teacher.classesTaught}</p><p className="text-[11px] text-slate-500">{t(lang, "classesTaught")}</p></div>
+        <div className="text-center bg-blue-50 rounded-xl py-3"><p className="text-xl font-extrabold text-blue-950">{teacher.monthsActive}</p><p className="text-[11px] text-slate-500">{t(lang, "months")}</p></div>
+      </div>
+      <div className="flex items-center justify-between">
+        {eligible ? <Badge tone="emerald"><CheckCircle2 size={13} />{t(lang, "eligible")}</Badge> : <Badge tone="amber">{t(lang, "notEligible")}</Badge>}
+        {eligible && <Button size="sm" variant="secondary" icon={Award} disabled title={isAr ? "معاينة أولية فقط" : "Prototype preview only"}>{t(lang, "viewCertificate")}</Button>}
+      </div>
+      <p className="text-[11px] text-slate-400 mt-3">{isAr ? "الشهادات تصدر عن الهيئة العالمية للتعريف بالإسلام والدعوة والإغاثة (وامي)." : "Certificates are issued by the World Assembly of Muslim Youth (WAMY)."}</p>
+    </Card>
+  );
+}
+
+function TeacherHours({ lang, teacher }) {
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navHours")}</SectionTitle>
+      <CertificateCard lang={lang} teacher={teacher} />
+    </div>
+  );
+}
+
+function TeacherSchedule({ lang, teacher }) {
+  const isAr = lang === "ar";
+  if (teacher.isNew) return <div><SectionTitle>{t(lang, "navSchedule")}</SectionTitle><Card><EmptyState icon={Calendar} title={isAr ? "لا يوجد جدول بعد" : "No schedule yet"} /></Card></div>;
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navSchedule")}</SectionTitle>
+      <Card>
+        <ScheduleRibbon lang={lang} activeDays={teacher.days} subjectColor={SUBJECTS.find((s) => s.id === teacher.subject).color} />
+        <p className="text-sm text-slate-600 mt-3">{teacher.time} · {teacher.duration} {isAr ? "دقيقة" : "min"} · {subjectName(lang, teacher.subject)}</p>
+      </Card>
+    </div>
+  );
+}
+
+/* --------------------------------- Admin dashboard --------------------------------- */
+
+const ACTIVITY_ICON = { student: UserPlus, volunteer: GraduationCap, warning: AlertTriangle, star: Star, class: School };
+
+function AdminDashboard({ lang, applications, activity, setScreen }) {
+  const isAr = lang === "ar";
+  const stats = ADMIN_STATS(applications);
+  const tiles = [
+    { label: isAr ? "إجمالي الطلاب" : "Total students", value: stats.totalStudents, icon: Users },
+    { label: isAr ? "طلاب مقبولون" : "Approved students", value: stats.approvedStudents, icon: CheckCircle2 },
+    { label: isAr ? "طلبات قيد المراجعة" : "Pending applications", value: stats.pendingApps, icon: ClipboardList },
+    { label: isAr ? "معلمون نشطون" : "Active teachers", value: stats.activeTeachers, icon: GraduationCap },
+    { label: isAr ? "حصص نشطة" : "Active classes", value: stats.activeClasses, icon: School },
+    { label: isAr ? "حصص هذا الأسبوع" : "Classes this week", value: stats.classesThisWeek, icon: CalendarDays },
+    { label: isAr ? "إجمالي ساعات التطوع" : "Total volunteer hours", value: stats.volunteerHours, icon: Clock },
+    { label: isAr ? "متوسط تقييم المعلمين" : "Avg. teacher rating", value: stats.avgRating, icon: Star },
+  ];
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-extrabold text-blue-950" style={{ fontFamily: "var(--font-display)" }}>{isAr ? "لوحة تحكم المشرف" : "Administrator Dashboard"}</h1>
+        <p className="text-sm text-slate-500 mt-1">{isAr ? "نظرة عامة على المنصة" : "Platform overview"}</p>
+      </div>
+      <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+        {tiles.map((s, i) => (
+          <Card key={i}>
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center"><s.icon size={16} className="text-blue-700" /></div>
+            </div>
+            <p className="text-2xl font-extrabold text-blue-950">{s.value}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{s.label}</p>
+          </Card>
+        ))}
+      </div>
+      <div className="grid md:grid-cols-3 gap-4">
+        <Card className="md:col-span-2">
+          <SectionTitle>{isAr ? "النشاط الأخير" : "Recent activity"}</SectionTitle>
+          <div className="space-y-3">
+            {activity.map((a) => {
+              const Icon = ACTIVITY_ICON[a.icon];
+              return (
+                <div key={a.id} className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0"><Icon size={14} className="text-blue-700" /></div>
+                  <div className="flex-1"><p className="text-sm text-blue-950">{isAr ? a.ar : a.en}</p><p className="text-xs text-slate-400">{isAr ? a.time.ar : a.time.en}</p></div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+        <Card>
+          <SectionTitle>{isAr ? "إجراءات سريعة" : "Quick actions"}</SectionTitle>
+          <div className="space-y-2">
+            <Button className="w-full" variant="subtle" icon={ClipboardList} onClick={() => setScreen("adminApplications")}>{t(lang, "navApplications")}</Button>
+            <Button className="w-full" variant="subtle" icon={School} onClick={() => setScreen("adminClasses")}>{t(lang, "navClasses")}</Button>
+            <Button className="w-full" variant="subtle" icon={ClipboardCheck} onClick={() => setScreen("adminAttendance")}>{t(lang, "navAttendance")}</Button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- Applications review --------------------------------- */
+
+function AdminApplications({ lang, applications, onApprove, onReject }) {
+  const isAr = lang === "ar";
+  const [tab, setTab] = useState("students");
+  const list = tab === "students" ? applications.students : applications.volunteers;
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navApplications")}</SectionTitle>
+      <div className="flex gap-2 mb-4">
+        <button onClick={() => setTab("students")} className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === "students" ? "bg-blue-800 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>{isAr ? "طلبات الطلاب" : "Student applications"}</button>
+        <button onClick={() => setTab("volunteers")} className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === "volunteers" ? "bg-blue-800 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>{isAr ? "طلبات المتطوعين" : "Volunteer applications"}</button>
+      </div>
+      <div className="space-y-3">
+        {list.map((app) => (
+          <Card key={app.id} className="flex items-center gap-4 flex-wrap">
+            <Avatar label={isAr ? app.nameAr : app.nameEn} size={10} />
+            <div className="flex-1 min-w-[180px]">
+              <p className="font-semibold text-blue-950 text-sm">{isAr ? app.nameAr : app.nameEn}</p>
+              <p className="text-xs text-slate-500">
+                {tab === "students" ? `${levelName(lang, app.level)} · ${isAr ? "ولي الأمر" : "Parent"}: ${isAr ? app.parentAr : app.parentEn}` : `${app.subjects.map((s) => subjectName(lang, s)).join("، ")} · ${app.levels?.map((l) => levelName(lang, l)).join("، ")}`}
+              </p>
+              <p className="text-xs text-slate-400 mt-0.5">{app.subjects.map((s) => subjectName(lang, s)).join(isAr ? "، " : ", ")}</p>
+            </div>
+            <StatusPill status={app.status} lang={lang} />
+            {app.status === "pending" && (
+              <div className="flex gap-2">
+                <Button size="sm" variant="danger" icon={XCircle} onClick={() => onReject(tab, app.id)}>{t(lang, "reject")}</Button>
+                <Button size="sm" variant="success" icon={CheckCircle2} onClick={() => onApprove(tab, app.id)}>{t(lang, "approve")}</Button>
+              </div>
+            )}
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- People management --------------------------------- */
+
+function AdminPeople({ lang, tab }) {
+  const isAr = lang === "ar";
+  const label = { students: t(lang, "navStudents2"), parents: t(lang, "navParents"), volunteers: t(lang, "navVolunteers") }[tab];
+
+  const studentsData = [
+    { id: 1, name: STUDENT, level: "middle", subjects: 2, warnings: 2, status: "approved" },
+    { id: 2, name: { ar: "سلمى فهد", en: "Salma Fahad" }, level: "elementary", subjects: 1, warnings: 0, status: "approved" },
+    { id: 3, name: { ar: "جود الحربي", en: "Joud Al-Harbi" }, level: "high", subjects: 3, warnings: 4, status: "approved" },
+  ];
+  const parentsData = [
+    { id: 1, name: PARENT, child: STUDENT, phone: "05xxxxxxxx" },
+    { id: 2, name: { ar: "خالد سعد", en: "Khalid Saad" }, child: { ar: "ليان سعد", en: "Layan Saad" }, phone: "05xxxxxxxx" },
+  ];
+  const volunteersData = TEACHERS.filter((tc) => !tc.isNew).slice(0, 5);
+
+  return (
+    <div>
+      <SectionTitle>{label}</SectionTitle>
+      {tab === "students" && (
+        <Card padded={false} className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-start text-xs text-slate-400 border-b border-slate-100">
+              <th className="px-4 py-3 text-start font-medium">{isAr ? "الاسم" : "Name"}</th>
+              <th className="px-4 py-3 text-start font-medium">{isAr ? "المرحلة" : "Level"}</th>
+              <th className="px-4 py-3 text-start font-medium">{isAr ? "المواد" : "Subjects"}</th>
+              <th className="px-4 py-3 text-start font-medium">{t(lang, "warnings")}</th>
+              <th className="px-4 py-3 text-start font-medium">{isAr ? "الحالة" : "Status"}</th>
+            </tr></thead>
+            <tbody>
+              {studentsData.map((s) => (
+                <tr key={s.id} className="border-b border-slate-50 last:border-0">
+                  <td className="px-4 py-3 flex items-center gap-2"><Avatar label={name(lang, s.name)} size={8} />{name(lang, s.name)}</td>
+                  <td className="px-4 py-3 text-slate-500">{levelName(lang, s.level)}</td>
+                  <td className="px-4 py-3 text-slate-500">{s.subjects}</td>
+                  <td className="px-4 py-3"><span className={s.warnings >= 3 ? "text-amber-600 font-semibold" : "text-slate-500"}>{s.warnings}/5</span></td>
+                  <td className="px-4 py-3"><StatusPill status={s.status} lang={lang} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+      {tab === "parents" && (
+        <div className="space-y-3">
+          {parentsData.map((p) => (
+            <Card key={p.id} className="flex items-center gap-4 flex-wrap">
+              <Avatar label={name(lang, p.name)} size={10} />
+              <div className="flex-1 min-w-[160px]">
+                <p className="font-semibold text-blue-950 text-sm">{name(lang, p.name)}</p>
+                <p className="text-xs text-slate-500">{isAr ? "ولي أمر" : "Parent of"} {name(lang, p.child)}</p>
+              </div>
+              <span className="text-xs text-slate-400 flex items-center gap-1"><Phone size={12} />{p.phone}</span>
+            </Card>
+          ))}
+        </div>
+      )}
+      {tab === "volunteers" && (
+        <div className="grid sm:grid-cols-2 gap-3">
+          {volunteersData.map((v) => (
+            <Card key={v.id} className="flex items-center gap-3">
+              <Avatar label={name(lang, v)} size={10} />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-blue-950 text-sm">{name(lang, v)}</p>
+                <p className="text-xs text-slate-500">{subjectName(lang, v.subject)} · {v.hours} {t(lang, "hours")}</p>
+              </div>
+              <StarRow rating={v.rating} />
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------- Admin classes --------------------------------- */
+
+function AdminClasses({ lang }) {
+  const isAr = lang === "ar";
+  const active = TEACHERS.filter((tc) => !tc.isNew);
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navClasses")}</SectionTitle>
+      <Card padded={false} className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr className="text-xs text-slate-400 border-b border-slate-100">
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "المادة" : "Subject"}</th>
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "المعلم" : "Teacher"}</th>
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "الأيام" : "Days"}</th>
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "الوقت" : "Time"}</th>
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "الطلاب" : "Students"}</th>
+          </tr></thead>
+          <tbody>
+            {active.map((tc) => (
+              <tr key={tc.id} className="border-b border-slate-50 last:border-0">
+                <td className="px-4 py-3 font-medium text-blue-950">{subjectName(lang, tc.subject)}</td>
+                <td className="px-4 py-3 text-slate-500">{name(lang, tc)}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.days.map((d) => DAY_NAMES[lang][d]).join("، ")}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.time}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.enrolled}/{tc.capacity}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <p className="text-xs text-slate-400 mt-3">{isAr ? "يمكن للمشرف تعديل الجدول الأسبوعي وإسناد المعلمين من هذه الشاشة." : "Admins can adjust the weekly schedule and assign teachers from this screen."}</p>
+    </div>
+  );
+}
+
+/* --------------------------------- Admin attendance / warnings --------------------------------- */
+
+function AdminAttendance({ lang, onDeactivate }) {
+  const isAr = lang === "ar";
+  const students = [
+    { name: STUDENT, warnings: 2 },
+    { name: { ar: "جود الحربي", en: "Joud Al-Harbi" }, warnings: 4 },
+    { name: { ar: "سلمى فهد", en: "Salma Fahad" }, warnings: 0 },
+    { name: { ar: "عبدالعزيز مطر", en: "Abdulaziz Matar" }, warnings: 1 },
+    { name: { ar: "طالب سابق", en: "Former student" }, warnings: 5 },
+  ];
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navAttendance")}</SectionTitle>
+      <div className="space-y-3">
+        {students.map((s, i) => {
+          const sev = warningSeverity(s.warnings);
+          const style = SEVERITY_STYLE[sev];
+          return (
+            <Card key={i} className="flex items-center gap-4 flex-wrap">
+              <Avatar label={name(lang, s.name)} size={10} />
+              <div className="flex-1 min-w-[140px]">
+                <p className="font-semibold text-blue-950 text-sm">{name(lang, s.name)}</p>
+                <p className={`text-xs font-medium ${style.text}`}>{style.label[lang]}</p>
+              </div>
+              <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <div key={n} className={`w-5 h-1.5 rounded-full ${n <= s.warnings ? style.bar : "bg-slate-200"}`} />)}</div>
+              <span className="text-sm font-bold text-blue-950 w-10 text-end">{s.warnings}/5</span>
+              {s.warnings >= 5 && <Button size="sm" variant="danger" onClick={() => onDeactivate(name(lang, s.name))}>{isAr ? "إجراء الحساب" : "Account action"}</Button>}
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function DeactivateConfirm({ open, onClose, onConfirm, studentName, lang }) {
+  if (!open) return null;
+  const isAr = lang === "ar";
+  return (
+    <Modal open={open} onClose={onClose} title={isAr ? "تأكيد إجراء الحساب" : "Confirm account action"}>
+      <div className="flex items-start gap-3 mb-4">
+        <AlertTriangle size={20} className="text-amber-500 shrink-0 mt-0.5" />
+        <p className="text-sm text-slate-600 leading-relaxed">
+          {isAr
+            ? `وصل الطالب ${studentName} إلى الحد الأقصى من إنذارات الغياب (٥ من ٥). وفق سياسة المنصة، سيتم تعليق الحساب. هل ترغب بالمتابعة؟`
+            : `${studentName} has reached the maximum absence warnings (5 of 5). Per platform policy, the account will be suspended. Do you want to proceed?`}
+        </p>
+      </div>
+      <div className="flex gap-3">
+        <Button variant="secondary" className="flex-1" onClick={onClose}>{isAr ? "إلغاء" : "Cancel"}</Button>
+        <Button variant="danger" className="flex-1 !bg-red-600 !text-white !border-red-600 hover:!bg-red-700" onClick={onConfirm}>{isAr ? "تأكيد التعليق" : "Confirm suspension"}</Button>
+      </div>
+    </Modal>
+  );
+}
+
+/* --------------------------------- Admin ratings / hours / certificates --------------------------------- */
+
+function AdminRatings({ lang }) {
+  const isAr = lang === "ar";
+  const sorted = [...TEACHERS].sort((a, b) => b.rating - a.rating);
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navRatings")}</SectionTitle>
+      <div className="space-y-3">
+        {sorted.map((tc) => (
+          <Card key={tc.id} className="flex items-center gap-4 flex-wrap">
+            <Avatar label={name(lang, tc)} size={10} />
+            <div className="flex-1 min-w-[140px]">
+              <p className="font-semibold text-blue-950 text-sm">{name(lang, tc)}</p>
+              <p className="text-xs text-slate-500">{subjectName(lang, tc.subject)}</p>
+            </div>
+            {tc.ratingCount > 0 ? (
+              <>
+                <StarRow rating={tc.rating} />
+                <span className="text-sm font-bold text-blue-950">{tc.rating}</span>
+                <span className="text-xs text-slate-400">({tc.ratingCount})</span>
+              </>
+            ) : (
+              <Badge tone="slate">{t(lang, "noRatingsYet")}</Badge>
+            )}
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AdminHours({ lang }) {
+  const isAr = lang === "ar";
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navHours")}</SectionTitle>
+      <Card padded={false} className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr className="text-xs text-slate-400 border-b border-slate-100">
+            <th className="px-4 py-3 text-start font-medium">{isAr ? "المعلم" : "Teacher"}</th>
+            <th className="px-4 py-3 text-start font-medium">{t(lang, "hours")}</th>
+            <th className="px-4 py-3 text-start font-medium">{t(lang, "classesTaught")}</th>
+            <th className="px-4 py-3 text-start font-medium">{t(lang, "months")}</th>
+          </tr></thead>
+          <tbody>
+            {TEACHERS.filter((tc) => !tc.isNew).map((tc) => (
+              <tr key={tc.id} className="border-b border-slate-50 last:border-0">
+                <td className="px-4 py-3 font-medium text-blue-950 flex items-center gap-2"><Avatar label={name(lang, tc)} size={8} />{name(lang, tc)}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.hours}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.classesTaught}</td>
+                <td className="px-4 py-3 text-slate-500">{tc.monthsActive}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+}
+
+function AdminCertificates({ lang }) {
+  const isAr = lang === "ar";
+  const eligible = TEACHERS.filter((tc) => tc.hours >= 30);
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navCertificates")}</SectionTitle>
+      <p className="text-sm text-slate-500 mb-4">{t(lang, "org")}</p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        {eligible.map((tc) => (
+          <Card key={tc.id} className="flex items-center gap-3">
+            <Avatar label={name(lang, tc)} size={10} />
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-blue-950 text-sm">{name(lang, tc)}</p>
+              <p className="text-xs text-slate-500">{tc.hours} {t(lang, "hours")} · {tc.classesTaught} {t(lang, "classesTaught")}</p>
+            </div>
+            <Badge tone="emerald">{t(lang, "eligible")}</Badge>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AdminSettings({ lang }) {
+  const isAr = lang === "ar";
+  return (
+    <div>
+      <SectionTitle>{t(lang, "navSettings")}</SectionTitle>
+      <Card className="space-y-4 max-w-lg">
+        <div>
+          <FieldLabel>{isAr ? "اسم المنصة" : "Platform name"}</FieldLabel>
+          <TextInput defaultValue={t(lang, "brand")} readOnly />
+        </div>
+        <div>
+          <FieldLabel>{isAr ? "الحد الأقصى لإنذارات الغياب" : "Maximum absence warnings"}</FieldLabel>
+          <TextInput defaultValue="5" readOnly />
+        </div>
+        <div>
+          <FieldLabel>{isAr ? "الجهة المانحة للشهادات" : "Certificate issuing body"}</FieldLabel>
+          <TextInput defaultValue="WAMY" readOnly />
+        </div>
+        <p className="text-xs text-slate-400">{isAr ? "هذه القيم تمثيلية ضمن النموذج الأولي." : "These values are representative within this prototype."}</p>
+      </Card>
+    </div>
+  );
+}
+
+/* ================================================================
+   ROOT APP — state, routing, global styles
+================================================================ */
+
+function App() {
+  const [lang, setLang] = useState("ar");
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const [screen, setScreenRaw] = useState("landing");
+  const [role, setRole] = useState("guest");
+  const [teacherPersonaId, setTeacherPersonaId] = useState("sarah");
+
+  const [applications, setApplications] = useState(INIT_APPLICATIONS);
+  const [selections, setSelections] = useState(INIT_SELECTIONS);
+  const [warnings, setWarnings] = useState(2);
+  const [notifs, setNotifs] = useState(INIT_NOTIFS);
+  const [activity, setActivity] = useState(ACTIVITY_SEED);
+  const [roster, setRoster] = useState(ROSTER);
+  const [ratedThisWeek, setRatedThisWeek] = useState({});
+
+  const [studentRegStatus, setStudentRegStatus] = useState("none");
+  const [studentRegName, setStudentRegName] = useState("");
+  const [volunteerRegStatus, setVolunteerRegStatus] = useState("none");
+  const [volunteerRegName, setVolunteerRegName] = useState("");
+
+  const [browseSubject, setBrowseSubject] = useState("english");
+  const [profileTeacherId, setProfileTeacherId] = useState(null);
+  const [videoTeacher, setVideoTeacher] = useState(null);
+  const [chooseTeacher, setChooseTeacher] = useState(null);
+  const [zoomCls, setZoomCls] = useState(null);
+  const [ratingTeacher, setRatingTeacher] = useState(null);
+  const [deactivateTarget, setDeactivateTarget] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2600);
+  };
+
+  const setScreen = (s) => {
+    setScreenRaw(s);
+    window.scrollTo?.({ top: 0 });
+    if (s === "studentNotifications") setNotifs((p) => ({ ...p, student: p.student.map((n) => ({ ...n, read: true })) }));
+    if (s === "parentNotifications") setNotifs((p) => ({ ...p, parent: p.parent.map((n) => ({ ...n, read: true })) }));
+  };
+
+  const enterRole = (r) => {
+    if (r === "teacherNew") { setTeacherPersonaId("maya"); setRole("teacher"); setScreen("teacherDashboard"); }
+    else if (r === "teacher") { setTeacherPersonaId("sarah"); setRole("teacher"); setScreen("teacherDashboard"); }
+    else if (r === "student") { setRole("student"); setScreen("studentDashboard"); }
+    else if (r === "parent") { setRole("parent"); setScreen("parentDashboard"); }
+    else if (r === "admin") { setRole("admin"); setScreen("adminDashboard"); }
+  };
+
+  const onSwitchRole = () => { setRole("guest"); setScreen("landing"); };
+
+  const pushActivity = (entry) => setActivity((p) => [{ id: Date.now(), ...entry }, ...p].slice(0, 8));
+
+  /* ---- registration handlers ---- */
+  const submitStudentReg = (form) => {
+    setStudentRegName(form.name || (lang === "ar" ? "الطالب" : "the student"));
+    setStudentRegStatus("pending");
+    setScreen("studentPending");
+  };
+  const simulateStudentApprove = () => {
+    setStudentRegStatus("approved");
+    pushActivity({ ar: `تم قبول طلب ${studentRegName || "طالب جديد"}`, en: `${studentRegName || "A new student"}'s application was approved`, time: { ar: "الآن", en: "Just now" }, icon: "student" });
+    showToast(lang === "ar" ? "تم تفعيل الحساب" : "Account activated");
+    setRole("student");
+    setScreen("studentDashboard");
+  };
+
+  const submitVolunteerReg = (form) => {
+    setVolunteerRegName(form.name || (lang === "ar" ? "المتطوع" : "the volunteer"));
+    setVolunteerRegStatus("pending");
+    setScreen("volunteerPending");
+  };
+  const simulateVolunteerApprove = () => {
+    setVolunteerRegStatus("approved");
+    pushActivity({ ar: `تم قبول طلب تطوع ${volunteerRegName || "معلم جديد"}`, en: `${volunteerRegName || "A new volunteer"}'s application was approved`, time: { ar: "الآن", en: "Just now" }, icon: "volunteer" });
+    showToast(lang === "ar" ? "مرحبًا بك معلمًا في المنصة" : "Welcome aboard as a teacher");
+    setTeacherPersonaId("maya");
+    setRole("teacher");
+    setScreen("teacherDashboard");
+  };
+
+  /* ---- admin application review ---- */
+  const approveApp = (kind, id) => {
+    setApplications((p) => ({ ...p, [kind]: p[kind].map((a) => (a.id === id ? { ...a, status: "approved" } : a)) }));
+    showToast(lang === "ar" ? "تم القبول" : "Approved");
+  };
+  const rejectApp = (kind, id) => {
+    setApplications((p) => ({ ...p, [kind]: p[kind].map((a) => (a.id === id ? { ...a, status: "rejected" } : a)) }));
+    showToast(lang === "ar" ? "تم الرفض" : "Rejected");
+  };
+
+  /* ---- teacher selection ---- */
+  const handleChooseConfirm = (tc) => {
+    setSelections((p) => ({ ...p, [tc.subject]: tc.id }));
+    setChooseTeacher(null);
+    showToast(lang === "ar" ? `تم اختيار ${tc.ar} — تم تسجيلك في الحصة` : `${tc.en} selected — you're enrolled in the class`);
+    setProfileTeacherId(null);
+    setScreen("studentDashboard");
+  };
+
+  /* ---- attendance marking (teacher) ---- */
+  const markAttendance = (studentId, status) => {
+    setRoster((p) => p.map((s) => (s.id === studentId ? { ...s, status } : s)));
+    if (status === "absent") {
+      const isAhmed = studentId === 1;
+      if (isAhmed) {
+        const nextCount = Math.min(warnings + 1, 5);
+        setWarnings(nextCount);
+        setNotifs((p) => ({
+          student: [{ id: Date.now(), titleAr: `غياب عن حصة الرياضيات — إنذار ${nextCount} من ٥`, titleEn: `Absent from Mathematics — warning ${nextCount} of 5`, dateAr: "الآن", dateEn: "Just now", read: false, kind: "warning" }, ...p.student],
+          parent: [{ id: Date.now() + 1, titleAr: `تغيّب أحمد عن حصة الرياضيات — إنذار ${nextCount} من ٥`, titleEn: `Ahmed was absent from Mathematics — warning ${nextCount} of 5`, dateAr: "الآن", dateEn: "Just now", read: false, kind: "warning" }, ...p.parent],
+        }));
+        pushActivity({ ar: "إنذار غياب جديد لطالب في حصة الرياضيات", en: "New absence warning issued in Mathematics class", time: { ar: "الآن", en: "Just now" }, icon: "warning" });
+      }
+      showToast(lang === "ar" ? "تم تسجيل الغياب وإرسال الإشعارات" : "Absence recorded and notifications sent");
+    } else {
+      showToast(lang === "ar" ? "تم تسجيل الحضور" : "Attendance recorded");
+    }
+  };
+
+  /* ---- rating ---- */
+  const submitRating = (tc, stars, feedback) => {
+    setRatedThisWeek((p) => ({ ...p, [tc.id]: true }));
+    pushActivity({ ar: `تقييم جديد (${stars}★) للمعلم ${tc.ar}`, en: `New ${stars}★ rating for ${tc.en}`, time: { ar: "الآن", en: "Just now" }, icon: "star" });
+  };
+
+  /* ---- admin deactivation ---- */
+  const confirmDeactivate = () => {
+    showToast(lang === "ar" ? "تم تعليق الحساب" : "Account suspended");
+    setDeactivateTarget(null);
+  };
+
+  const activeTeacher = teacherById(teacherPersonaId);
+  const unreadStudent = notifs.student.filter((n) => !n.read).length;
+  const unreadParent = notifs.parent.filter((n) => !n.read).length;
+
+  /* ------------------------------ ROUTES ------------------------------ */
+
+  if (role === "guest") {
+    if (screen === "landing") return <Wrap dir={dir} lang={lang}><Landing lang={lang} setLang={setLang} setScreen={setScreen} /></Wrap>;
+    if (screen === "previewPicker") return <Wrap dir={dir} lang={lang}><PreviewPicker lang={lang} setLang={setLang} setScreen={setScreen} enterRole={enterRole} onBack={() => setScreen("landing")} /></Wrap>;
+    if (screen === "studentRegister") return <Wrap dir={dir} lang={lang}><StudentRegister lang={lang} setLang={setLang} setScreen={setScreen} onSubmit={submitStudentReg} /></Wrap>;
+    if (screen === "studentPending") return <Wrap dir={dir} lang={lang}><PendingStatus lang={lang} setLang={setLang} setScreen={setScreen} kind="student" name={studentRegName || (lang === "ar" ? "الطالب" : "Student")} onSimulateApprove={simulateStudentApprove} /></Wrap>;
+    if (screen === "volunteerRegister") return <Wrap dir={dir} lang={lang}><VolunteerRegister lang={lang} setLang={setLang} setScreen={setScreen} onSubmit={submitVolunteerReg} /></Wrap>;
+    if (screen === "volunteerPending") return <Wrap dir={dir} lang={lang}><PendingStatus lang={lang} setLang={setLang} setScreen={setScreen} kind="volunteer" name={volunteerRegName || (lang === "ar" ? "المعلم" : "Teacher")} onSimulateApprove={simulateVolunteerApprove} /></Wrap>;
+    return <Wrap dir={dir} lang={lang}><Landing lang={lang} setLang={setLang} setScreen={setScreen} /></Wrap>;
+  }
+
+  const [baseScreen, subTab] = screen.split(":");
+
+  let content = null;
+  if (role === "student") {
+    if (baseScreen === "studentDashboard") content = <StudentDashboard lang={lang} selections={selections} warnings={warnings} notifs={notifs.student} setScreen={setScreen} onJoinZoom={setZoomCls} />;
+    else if (baseScreen === "studentSchedule") content = <StudentSchedule lang={lang} selections={selections} onJoinZoom={setZoomCls} />;
+    else if (baseScreen === "studentTeachers" || baseScreen === "browseTeachers") content = <BrowseTeachers lang={lang} setScreen={setScreen} selections={selections} initialSubject={browseSubject} onView={(tc) => { setProfileTeacherId(tc.id); setScreen("teacherProfileView"); }} onChoose={(tc) => setChooseTeacher(tc)} onPlayVideo={setVideoTeacher} />;
+    else if (baseScreen === "teacherProfileView") content = <TeacherProfile lang={lang} teacher={teacherById(profileTeacherId)} isChosen={selections[teacherById(profileTeacherId)?.subject] === profileTeacherId} onChoose={(tc) => setChooseTeacher(tc)} onPlayVideo={setVideoTeacher} onBack={() => setScreen("studentTeachers")} />;
+    else if (baseScreen === "studentNotifications") content = <NotificationsScreen lang={lang} notifs={notifs.student} title={t(lang, "notifCenter")} />;
+    else if (baseScreen === "studentProfile") content = (
+      <ProfileScreen lang={lang} person={STUDENT} subtitle={lang === "ar" ? STUDENT.gradeAr : STUDENT.gradeEn} fields={[
+        { label: t(lang, "navSchedule"), value: `${Object.keys(selections).length} ${lang === "ar" ? "مواد" : "subjects"}` },
+        { label: lang === "ar" ? "ولي الأمر" : "Parent/guardian", value: name(lang, PARENT) },
+        { label: lang === "ar" ? "المدينة" : "City", value: lang === "ar" ? STUDENT.cityAr : STUDENT.cityEn },
+        { label: t(lang, "warnings"), value: `${warnings}/5` },
+      ]} />
+    );
+    else content = <StudentDashboard lang={lang} selections={selections} warnings={warnings} notifs={notifs.student} setScreen={setScreen} onJoinZoom={setZoomCls} />;
+
+    // rating CTA button floating action within dashboard-like screens
+  } else if (role === "teacher") {
+    if (baseScreen === "teacherDashboard") content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} />;
+    else if (baseScreen === "teacherClasses") content = <TeacherClasses lang={lang} teacher={activeTeacher} />;
+    else if (baseScreen === "teacherStudents") content = activeTeacher.isNew ? <div><SectionTitle>{t(lang, "navStudents2")}</SectionTitle><Card><EmptyState icon={Users} title={lang === "ar" ? "لا يوجد طلاب مسجلون بعد" : "No enrolled students yet"} /></Card></div> : <TeacherStudentsAttendance lang={lang} roster={roster} onMarkAbsent={markAttendance} />;
+    else if (baseScreen === "teacherSchedule") content = <TeacherSchedule lang={lang} teacher={activeTeacher} />;
+    else if (baseScreen === "teacherRatings") content = <TeacherRatings lang={lang} teacher={activeTeacher} />;
+    else if (baseScreen === "teacherHours") content = <TeacherHours lang={lang} teacher={activeTeacher} />;
+    else if (baseScreen === "teacherProfileSelf") content = (
+      <ProfileScreen lang={lang} person={activeTeacher} subtitle={subjectName(lang, activeTeacher.subject)} fields={[
+        { label: lang === "ar" ? "المراحل" : "Levels", value: activeTeacher.levels.map((l) => levelName(lang, l)).join("، ") },
+        { label: t(lang, "navHours"), value: `${activeTeacher.hours} ${t(lang, "hours")}` },
+        { label: lang === "ar" ? "متوسط التقييم" : "Avg rating", value: activeTeacher.ratingCount ? activeTeacher.rating : "—" },
+      ]} />
+    );
+    else content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} />;
+  } else if (role === "parent") {
+    if (baseScreen === "parentDashboard") content = <ParentDashboard lang={lang} selections={selections} warnings={warnings} notifs={notifs.parent} setScreen={setScreen} onJoinZoom={setZoomCls} />;
+    else if (baseScreen === "parentClasses") content = <ParentClasses lang={lang} selections={selections} />;
+    else if (baseScreen === "parentAttendance") content = <ParentAttendanceScreen lang={lang} warnings={warnings} />;
+    else if (baseScreen === "parentNotifications") content = <NotificationsScreen lang={lang} notifs={notifs.parent} title={t(lang, "notifCenter")} />;
+    else if (baseScreen === "parentProfile") content = (
+      <ProfileScreen lang={lang} person={PARENT} subtitle={lang === "ar" ? PARENT.relationAr : PARENT.relationEn} fields={[
+        { label: lang === "ar" ? "الطالب" : "Student", value: name(lang, STUDENT) },
+        { label: t(lang, "warnings"), value: `${warnings}/5` },
+      ]} />
+    );
+    else content = <ParentDashboard lang={lang} selections={selections} warnings={warnings} notifs={notifs.parent} setScreen={setScreen} onJoinZoom={setZoomCls} />;
+  } else if (role === "admin") {
+    if (baseScreen === "adminDashboard") content = <AdminDashboard lang={lang} applications={applications} activity={activity} setScreen={setScreen} />;
+    else if (baseScreen === "adminApplications") content = <AdminApplications lang={lang} applications={applications} onApprove={approveApp} onReject={rejectApp} />;
+    else if (baseScreen === "adminPeople") content = <AdminPeople lang={lang} tab={subTab || "students"} />;
+    else if (baseScreen === "adminClasses") content = <AdminClasses lang={lang} />;
+    else if (baseScreen === "adminAttendance") content = <AdminAttendance lang={lang} onDeactivate={(n) => setDeactivateTarget(n)} />;
+    else if (baseScreen === "adminRatings") content = <AdminRatings lang={lang} />;
+    else if (baseScreen === "adminHours") content = <AdminHours lang={lang} />;
+    else if (baseScreen === "adminCertificates") content = <AdminCertificates lang={lang} />;
+    else if (baseScreen === "adminSettings") content = <AdminSettings lang={lang} />;
+    else content = <AdminDashboard lang={lang} applications={applications} activity={activity} setScreen={setScreen} />;
+  }
+
+  return (
+    <Wrap dir={dir} lang={lang}>
+      <AppShell
+        lang={lang} dir={dir} setLang={setLang} role={role} screen={screen} setScreen={setScreen}
+        onSwitchRole={onSwitchRole} notifCount={role === "parent" ? unreadParent : unreadStudent}
+      >
+        {content}
+
+        {role === "student" && Object.keys(selections).length > 0 && (
+          <button
+            onClick={() => setRatingTeacher(teacherById(selections[Object.keys(selections)[0]]))}
+            className="fixed bottom-24 md:bottom-8 end-6 w-12 h-12 rounded-full bg-blue-800 text-white shadow-lg flex items-center justify-center hover:bg-blue-900 z-20"
+            title={t(lang, "rateTeacher")}
+          >
+            <Star size={20} />
+          </button>
+        )}
+      </AppShell>
+
+      <VideoModal open={!!videoTeacher} onClose={() => setVideoTeacher(null)} teacher={videoTeacher} lang={lang} />
+      <ChooseModal open={!!chooseTeacher} onClose={() => setChooseTeacher(null)} teacher={chooseTeacher} lang={lang} onConfirm={handleChooseConfirm} />
+      <ZoomModal open={!!zoomCls} onClose={() => setZoomCls(null)} cls={zoomCls} lang={lang} />
+      <RatingModal open={!!ratingTeacher} onClose={() => setRatingTeacher(null)} teacher={ratingTeacher} lang={lang} onSubmit={submitRating} alreadyRated={ratingTeacher ? !!ratedThisWeek[ratingTeacher.id] : false} />
+      <DeactivateConfirm open={!!deactivateTarget} onClose={() => setDeactivateTarget(null)} onConfirm={confirmDeactivate} studentName={deactivateTarget} lang={lang} />
+      <Toast toast={toast} />
+    </Wrap>
+  );
+}
+
+function Wrap({ dir, lang, children }) {
+  return (
+    <div dir={dir} style={{ "--font-body": lang === "ar" ? "'Tajawal', sans-serif" : "'Inter', sans-serif", "--font-display": lang === "ar" ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+        * { font-family: var(--font-body); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        ::selection { background: #bfdbfe; }
+      `}</style>
+      {children}
+    </div>
+  );
+}
+
+import { createRoot } from "react-dom/client";
+createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
