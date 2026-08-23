@@ -42,8 +42,8 @@ import {
 
 const STR = {
   brand: { ar: "درسك علينا", en: "Darsak Alayna" },
-  tagline: { ar: "التعليم فرصة، والتفوّق حق لكل من يسعى إليه", en: "Education is an opportunity, and excellence is a right for everyone who strives for it" },
-  org: { ar: "بدعم من الندوة العالمية للشباب الاسلامي", en: "Supported by the World Assembly of Muslim Youth (WAMY)" },
+  tagline: { ar: "دروسك المجانية، بلا حدود", en: "Your free lessons, without limits" },
+  org: { ar: "بدعم من الهيئة العالمية للتعريف بالإسلام والدعوة والإغاثة (وامي)", en: "Supported by the World Assembly of Muslim Youth (WAMY)" },
   nonprofit: { ar: "مبادرة تعليمية غير ربحية", en: "A nonprofit education initiative" },
 
   // landing
@@ -1336,10 +1336,13 @@ function NextClassCard({ lang, cls, onJoin }) {
   );
 }
 
-function ZoomModal({ open, onClose, cls, lang }) {
+function ZoomModal({ open, onClose, cls, lang, audience = "student" }) {
   if (!open || !cls) return null;
   const isAr = lang === "ar";
   const s = SUBJECTS.find((x) => x.id === cls.subjectId);
+  const audienceLabel = audience === "teacher"
+    ? (isAr ? "خاص بك وبطلابك المسجلين فقط" : "visible only to you and your enrolled students")
+    : (isAr ? "للطالب المسجل وولي الأمر والمعلم فقط" : "visible only to the enrolled student, parent, and teacher");
   return (
     <Modal open={open} onClose={onClose} title={t(lang, "joinZoom")}>
       <div className="rounded-xl bg-blue-950 p-6 text-center text-white mb-4">
@@ -1349,7 +1352,7 @@ function ZoomModal({ open, onClose, cls, lang }) {
       <div className="flex items-center justify-between text-sm mb-1"><span className="text-slate-400">{isAr ? "المادة" : "Subject"}</span><span className="font-semibold text-blue-950">{name(lang, s)}</span></div>
       <div className="flex items-center justify-between text-sm mb-1"><span className="text-slate-400">{isAr ? "المعلم" : "Teacher"}</span><span className="font-semibold text-blue-950">{name(lang, cls.teacher)}</span></div>
       <div className="flex items-center justify-between text-sm mb-4"><span className="text-slate-400">{isAr ? "الوقت" : "Time"}</span><span className="font-semibold text-blue-950">{cls.teacher.time}</span></div>
-      <Badge tone="amber">{t(lang, "private")} · {isAr ? "للطلاب المسجلين فقط" : "enrolled students only"}</Badge>
+      <Badge tone="amber">{t(lang, "private")} · {audienceLabel}</Badge>
     </Modal>
   );
 }
@@ -1633,7 +1636,7 @@ const ROSTER = [
 
 /* --------------------------------- Teacher dashboard --------------------------------- */
 
-function TeacherDashboard({ lang, teacher, setScreen }) {
+function TeacherDashboard({ lang, teacher, setScreen, onJoinZoom }) {
   const isAr = lang === "ar";
   const isNew = !!teacher.isNew;
   return (
@@ -1653,9 +1656,10 @@ function TeacherDashboard({ lang, teacher, setScreen }) {
             <p className="text-xs font-semibold text-slate-400 mb-3">{isAr ? `حصة اليوم — ${subjectName(lang, teacher.subject)}` : `Today's class — ${subjectName(lang, teacher.subject)}`}</p>
             <p className="text-2xl font-extrabold text-blue-950 mb-1">{teacher.time}</p>
             <p className="text-sm text-slate-500 mb-4">{teacher.enrolled} {t(lang, "students")}</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" onClick={() => setScreen("teacherStudents")}>{t(lang, "viewStudents")}</Button>
-              <Button size="sm" onClick={() => setScreen("teacherStudents")} icon={ClipboardCheck}>{t(lang, "markAttendance")}</Button>
+              <Button size="sm" variant="secondary" onClick={() => setScreen("teacherStudents")} icon={ClipboardCheck}>{t(lang, "markAttendance")}</Button>
+              <Button size="sm" icon={Video} onClick={() => onJoinZoom({ subjectId: teacher.subject, teacher })}>{t(lang, "joinZoom")}</Button>
             </div>
           </Card>
           <Card>
@@ -1681,7 +1685,7 @@ function TeacherDashboard({ lang, teacher, setScreen }) {
   );
 }
 
-function TeacherClasses({ lang, teacher }) {
+function TeacherClasses({ lang, teacher, onJoinZoom }) {
   const isAr = lang === "ar";
   const s = SUBJECTS.find((x) => x.id === teacher.subject);
   const col = SUBJ_COLOR[s.color];
@@ -1697,6 +1701,7 @@ function TeacherClasses({ lang, teacher }) {
         </div>
         <Badge tone="blue">{teacher.enrolled}/{teacher.capacity} {t(lang, "students")}</Badge>
         <StarRow rating={teacher.rating} />
+        <Button size="sm" variant="secondary" icon={Video} onClick={() => onJoinZoom({ subjectId: teacher.subject, teacher })}>{t(lang, "joinZoom")}</Button>
       </Card>
     </div>
   );
@@ -1805,7 +1810,7 @@ function TeacherHours({ lang, teacher }) {
   );
 }
 
-function TeacherSchedule({ lang, teacher }) {
+function TeacherSchedule({ lang, teacher, onJoinZoom }) {
   const isAr = lang === "ar";
   if (teacher.isNew) return <div><SectionTitle>{t(lang, "navSchedule")}</SectionTitle><Card><EmptyState icon={Calendar} title={isAr ? "لا يوجد جدول بعد" : "No schedule yet"} /></Card></div>;
   return (
@@ -1813,7 +1818,10 @@ function TeacherSchedule({ lang, teacher }) {
       <SectionTitle>{t(lang, "navSchedule")}</SectionTitle>
       <Card>
         <ScheduleRibbon lang={lang} activeDays={teacher.days} subjectColor={SUBJECTS.find((s) => s.id === teacher.subject).color} />
-        <p className="text-sm text-slate-600 mt-3">{teacher.time} · {teacher.duration} {isAr ? "دقيقة" : "min"} · {subjectName(lang, teacher.subject)}</p>
+        <div className="flex items-center justify-between mt-3">
+          <p className="text-sm text-slate-600">{teacher.time} · {teacher.duration} {isAr ? "دقيقة" : "min"} · {subjectName(lang, teacher.subject)}</p>
+          <Button size="sm" variant="secondary" icon={Video} onClick={() => onJoinZoom({ subjectId: teacher.subject, teacher })}>{t(lang, "joinZoom")}</Button>
+        </div>
       </Card>
     </div>
   );
@@ -2442,10 +2450,10 @@ function App() {
 
     // rating CTA button floating action within dashboard-like screens
   } else if (role === "teacher") {
-    if (baseScreen === "teacherDashboard") content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} />;
-    else if (baseScreen === "teacherClasses") content = <TeacherClasses lang={lang} teacher={activeTeacher} />;
+    if (baseScreen === "teacherDashboard") content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} onJoinZoom={setZoomCls} />;
+    else if (baseScreen === "teacherClasses") content = <TeacherClasses lang={lang} teacher={activeTeacher} onJoinZoom={setZoomCls} />;
     else if (baseScreen === "teacherStudents") content = activeTeacher.isNew ? <div><SectionTitle>{t(lang, "navStudents2")}</SectionTitle><Card><EmptyState icon={Users} title={lang === "ar" ? "لا يوجد طلاب مسجلون بعد" : "No enrolled students yet"} /></Card></div> : <TeacherStudentsAttendance lang={lang} roster={roster} onMarkAbsent={markAttendance} />;
-    else if (baseScreen === "teacherSchedule") content = <TeacherSchedule lang={lang} teacher={activeTeacher} />;
+    else if (baseScreen === "teacherSchedule") content = <TeacherSchedule lang={lang} teacher={activeTeacher} onJoinZoom={setZoomCls} />;
     else if (baseScreen === "teacherRatings") content = <TeacherRatings lang={lang} teacher={activeTeacher} />;
     else if (baseScreen === "teacherHours") content = <TeacherHours lang={lang} teacher={activeTeacher} />;
     else if (baseScreen === "teacherProfileSelf") content = (
@@ -2455,7 +2463,7 @@ function App() {
         { label: lang === "ar" ? "متوسط التقييم" : "Avg rating", value: activeTeacher.ratingCount ? activeTeacher.rating : "—" },
       ]} />
     );
-    else content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} />;
+    else content = <TeacherDashboard lang={lang} teacher={activeTeacher} setScreen={setScreen} onJoinZoom={setZoomCls} />;
   } else if (role === "parent") {
     if (baseScreen === "parentDashboard") content = <ParentDashboard lang={lang} selections={selections} warnings={warnings} notifs={notifs.parent} setScreen={setScreen} onJoinZoom={setZoomCls} />;
     else if (baseScreen === "parentClasses") content = <ParentClasses lang={lang} selections={selections} />;
@@ -2502,7 +2510,7 @@ function App() {
 
       <VideoModal open={!!videoTeacher} onClose={() => setVideoTeacher(null)} teacher={videoTeacher} lang={lang} />
       <ChooseModal open={!!chooseTeacher} onClose={() => setChooseTeacher(null)} teacher={chooseTeacher} lang={lang} onConfirm={handleChooseConfirm} />
-      <ZoomModal open={!!zoomCls} onClose={() => setZoomCls(null)} cls={zoomCls} lang={lang} />
+      <ZoomModal open={!!zoomCls} onClose={() => setZoomCls(null)} cls={zoomCls} lang={lang} audience={role === "teacher" ? "teacher" : "student"} />
       <RatingModal open={!!ratingTeacher} onClose={() => setRatingTeacher(null)} teacher={ratingTeacher} lang={lang} onSubmit={submitRating} alreadyRated={ratingTeacher ? !!ratedThisWeek[ratingTeacher.id] : false} />
       <DeactivateConfirm open={!!deactivateTarget} onClose={() => setDeactivateTarget(null)} onConfirm={confirmDeactivate} studentName={deactivateTarget} lang={lang} />
       <Toast toast={toast} />
